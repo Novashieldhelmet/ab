@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PrintShop Pro - Ultimate V2</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.3.0/model-viewer.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8' },
+                        gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' },
+                        diamond: { 300: '#67e8f9', 500: '#06b6d4', 700: '#0e7490' }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                        'pulse-fast': 'pulse 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: { '0%, 100%': { transform: 'translateY(0) rotate(0deg)' }, '50%': { transform: 'translateY(-10px) rotate(2deg)' } }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+    /* --- CẤU HÌNH CƠ BẢN --- */
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+    .fade-in { animation: fadeIn 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* --- AVATAR FRAMES --- */
+    .avatar-container { position: relative; display: inline-block; }
+    .avatar-img { object-fit: cover; border-radius: 50%; width: 100%; height: 100%; transition: all 0.3s; }
+    .frame-0 .avatar-img { border: 2px solid #e2e8f0; }
+    .frame-1 .avatar-img { border: 3px solid #cd7f32; box-shadow: 0 0 10px rgba(205, 127, 50, 0.5); }
+    .frame-2 .avatar-img { border: 3px solid #cbd5e1; box-shadow: 0 0 15px rgba(203, 213, 225, 0.8), inset 0 0 10px rgba(255,255,255,0.5); }
+    .frame-3 { padding: 3px; background: linear-gradient(45deg, #fbbf24, #d97706, #fbbf24); border-radius: 50%; animation: spin-glow 4s linear infinite; }
+    .frame-3 .avatar-img { border: 2px solid #fff; }
+    @keyframes spin-glow { 0% { box-shadow: 0 0 5px #fbbf24; } 50% { box-shadow: 0 0 20px #fbbf24; } 100% { box-shadow: 0 0 5px #fbbf24; } }
+    .frame-4 { position: relative; }
+    .frame-4::before { content: ''; position: absolute; inset: -5px; border-radius: 50%; background: conic-gradient(from 0deg, #06b6d4, #3b82f6, #8b5cf6, #06b6d4); animation: spin 4s linear infinite; z-index: 0; }
+    .frame-4 .avatar-img { position: relative; z-index: 1; border: 3px solid white; }
+
+    /* --- PET 3D & AURA --- */
+    .pet-stage { perspective: 1000px; transform-style: preserve-3d; }
+    .aura-basic { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 70%); z-index: -1; }
+    .aura-fire { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(239,68,68,0.4) 0%, rgba(239,68,68,0) 70%); box-shadow: 0 0 30px rgba(239,68,68,0.6); animation: pulse-fast 2s infinite; z-index: -1; }
+    .aura-god { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 200px; height: 200px; background: conic-gradient(from 0deg, #ec4899, #8b5cf6, #3b82f6, #ec4899); border-radius: 50%; opacity: 0.5; filter: blur(20px); animation: spin 3s linear infinite; z-index: -1; }
+
+    .mining-cave {
+        background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+        border: 2px solid #334155;
+        position: relative;
+        overflow: hidden;
+    }
+    .mining-cave::before {
+        content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+        background-image: url('https://www.transparenttextures.com/patterns/cubes.png');
+        opacity: 0.1; pointer-events: none;
+    }
+    .progress-ring-circle { transition: stroke-dashoffset 0.35s; transform: rotate(-90deg); transform-origin: 50% 50%; }
+
+    /* ================================================= */
+    /* --- SIÊU PHẨM DANH HIỆU: RỒNG BAY PHƯỢNG MÚA --- */
+    /* ================================================= */
+
+    .rank-title {
+        font-family: 'Plus Jakarta Sans', sans-serif;
+        font-weight: 900;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-left: 6px;
+        font-size: 10px;
+        padding: 4px 10px;
+        border-radius: 6px;
+        letter-spacing: 1px;
+        white-space: nowrap;
+        position: relative;
+        z-index: 1;
+        overflow: hidden;
+    }
+
+    /* --- RANK 1: CHÂN LONG (Thái Cổ Thần Vương) --- */
+    .rank-fire-1 {
+        color: #fff;
+        background: #000;
+        border: 1px solid #ffd700;
+        box-shadow: 0 0 10px #ff8c00, inset 0 0 5px #ffd700;
+        text-shadow: 0 0 5px #ff4500;
+    }
+    /* Hiệu ứng dòng chảy kim loại vàng rực */
+    .rank-fire-1::before {
+        content: ''; position: absolute; inset: 0;
+        background: linear-gradient(120deg, transparent, rgba(255, 215, 0, 0.8), transparent);
+        transform: translateX(-100%);
+        animation: dragon-flight 2.5s infinite;
+    }
+    /* Hiệu ứng hạt lửa bay lên */
+    .rank-fire-1::after {
+        content: '🔥'; position: absolute; top: 50%; right: -5px; transform: translateY(-50%);
+        font-size: 10px; animation: pulse-fast 1s infinite;
+    }
+
+    /* --- RANK 2: BĂNG PHƯỢNG (Hư Không Đại Đế) --- */
+    .rank-fire-2 {
+        background: #001f3f;
+        color: #00ffff;
+        border: 1px solid #00ffff;
+        text-shadow: 0 0 5px #fff, 0 0 10px #00ffff;
+        box-shadow: 0 0 10px #00bfff, inset 0 0 5px #00ffff;
+    }
+    /* Hiệu ứng hào quang băng giá xoay */
+    .rank-fire-2::before {
+        content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+        background: conic-gradient(from 0deg, transparent, rgba(0, 255, 255, 0.5), transparent);
+        animation: spin 3s linear infinite;
+        z-index: -1;
+    }
+    /* Lớp phủ để chữ nổi lên trên hào quang */
+    .rank-fire-2 span { position: relative; z-index: 2; }
+
+    /* --- RANK 3: MA THẦN (Thiên Sát Cô Tinh) --- */
+    .rank-fire-3 {
+        background: #2a0a3b;
+        color: #ff00ff;
+        border: 1px solid #d946ef;
+        text-shadow: 2px 0 #00ffff, -2px 0 #ff00ff; /* Glitch text */
+        box-shadow: 0 0 15px #a855f7;
+        animation: shake 3s infinite;
+    }
+    /* Hiệu ứng sấm sét chạy viền */
+    .rank-fire-3::before {
+        content: ''; position: absolute; inset: 0;
+        border: 2px solid transparent;
+        border-radius: 6px;
+        background: linear-gradient(90deg, #ff00ff, #00ffff, #ff00ff) border-box;
+        -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        animation: border-flow 1s linear infinite;
+    }
+
+    /* --- KEYFRAMES --- */
+    @keyframes dragon-flight {
+        0% { transform: translateX(-100%) skewX(-15deg); }
+        50% { transform: translateX(100%) skewX(-15deg); }
+        100% { transform: translateX(100%) skewX(-15deg); }
+    }
+
+    @keyframes border-flow {
+        0% { filter: hue-rotate(0deg); }
+        100% { filter: hue-rotate(360deg); }
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translate(0, 0); }
+        90% { transform: translate(0, 0); }
+        91% { transform: translate(-1px, 0); }
+        92% { transform: translate(1px, 0); }
+        93% { transform: translate(-1px, 1px); }
+        94% { transform: translate(0, 0); }
+    }
+
+    /* --- Mobile Optimization --- */
+    @media (max-width: 768px) {
+        .pet-container-mobile { 
+            min-height: 40vh !important; 
+            padding: 1rem !important; 
+            margin-bottom: 1rem !important;
+        }
+        .pet-model-mobile { width: 180px !important; height: 180px !important; }
+        .pet-stage { transform: scale(0.8) translateY(-10px); }
+        
+        /* Điều chỉnh danh hiệu trên mobile để không bị vỡ layout */
+        .rank-title {
+            font-size: 8px;
+            padding: 2px 6px;
+            margin-left: 0; /* Mobile sẽ xuống dòng */
+        }
+    }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 h-screen flex flex-col overflow-hidden">
+<audio id="notif-sound" src="https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3" preload="auto"></audio>
+    <div id="debug-error" class="hidden fixed top-0 left-0 w-full bg-red-600 text-white p-2 text-xs z-[10000] text-center font-bold"></div>
+    <div id="toast-container" class="fixed top-5 right-5 z-[9999] flex flex-col gap-2 px-4 w-full md:w-auto pointer-events-none"></div>
+
+    <div id="auth-screen" class="fixed inset-0 z-[100] bg-white flex flex-col md:flex-row fade-in overflow-y-auto">
+        <div class="hidden md:flex md:w-1/2 bg-brand-600 justify-center items-center relative overflow-hidden">
+            <div class="relative z-10 text-white text-center p-10">
+                <i class="fa-solid fa-print text-6xl mb-4 animate-bounce"></i>
+                <h1 class="text-4xl font-bold">PrintShop Pro</h1>
+                <p class="text-brand-100 mt-2">In ấn - Nuôi Pet - Đua Top</p>
+            </div>
+            <div class="absolute top-0 left-0 w-64 h-64 bg-white/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+            <div class="absolute bottom-0 right-0 w-96 h-96 bg-white/10 rounded-full blur-3xl translate-x-1/3 translate-y-1/3"></div>
+        </div>
+        <div class="w-full md:w-1/2 flex items-center justify-center p-6 min-h-screen md:min-h-0">
+            <div class="w-full max-w-md">
+                <div class="md:hidden text-center mb-8 text-brand-600">
+                    <i class="fa-solid fa-print text-5xl mb-2"></i>
+                    <h1 class="text-2xl font-bold">PrintShop Pro</h1>
+                </div>
+                <h2 id="auth-title" class="text-2xl font-bold mb-6 text-center text-slate-800">Đăng nhập</h2>
+                <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                    <input type="text" id="inp-name" class="hidden w-full p-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-brand-500 outline-none transition" placeholder="Họ tên">
+                    <input type="email" id="inp-email" required class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-brand-500 outline-none transition" placeholder="Email">
+                    <input type="password" id="inp-password" required class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 focus:ring-2 focus:ring-brand-500 outline-none transition" placeholder="Mật khẩu">
+                    <p id="auth-error" class="text-red-500 text-sm hidden"></p>
+                    <button type="submit" id="btn-auth" class="w-full bg-brand-600 text-white py-3 rounded-xl font-bold shadow-lg shadow-brand-500/20 active:scale-95 transition">Đăng Nhập</button>
+                </form>
+                <div class="mt-6 text-center">
+                    <button onclick="toggleAuthMode()" id="btn-toggle-auth" class="text-brand-600 text-sm font-medium hover:underline">Chưa có tài khoản? Đăng ký ngay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="main-app" class="flex-1 flex hidden h-screen relative">
+        <aside class="w-64 bg-white border-r border-slate-200 hidden md:flex flex-col z-20 shadow-sm transition-all">
+            <div class="p-6 flex items-center gap-2 text-brand-700 font-bold text-xl border-b">
+                <i class="fa-solid fa-print"></i> PrintShop
+            </div>
+            <div class="p-4 border-b bg-slate-50 flex flex-col items-center text-center">
+                <div id="desktop-avatar-container" class="avatar-container w-20 h-20 mb-2 frame-0">
+                    <img id="user-avatar-d" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="avatar-img bg-white" alt="Avatar">
+                </div>
+                <h3 id="display-name-d" class="font-bold text-slate-800 truncate w-full flex items-center justify-center gap-1">User</h3>
+                <p id="display-role-d" class="text-xs text-brand-600 font-medium">Thành viên</p>
+                <button onclick="openProfileModal()" class="mt-2 text-xs text-slate-400 hover:text-brand-600 underline"><i class="fa-solid fa-pen"></i> Sửa hồ sơ</button>
+            </div>
+            <div class="flex-1 p-4 space-y-1 overflow-y-auto">
+                <div id="menu-user-desktop" class="hidden space-y-1">
+                    <button onclick="switchTab('user-home')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3 transition"><i class="fa-solid fa-plus-circle w-6"></i> Đặt in mới</button>
+                    <button onclick="switchTab('user-orders')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3 transition"><i class="fa-solid fa-list w-6"></i> Đơn hàng</button>
+                    <button onclick="switchTab('user-pet')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3 transition"><i class="fa-solid fa-dragon w-6"></i> Nuôi Pet</button>
+                    <button onclick="switchTab('user-member')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3 transition"><i class="fa-solid fa-crown w-6"></i> Hội viên</button>
+                    <button onclick="switchTab('user-rank')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3 transition"><i class="fa-solid fa-trophy w-6"></i> BXH</button>
+                    <button onclick="switchTab('user-gacha')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-pink-50 text-pink-600 font-medium flex items-center gap-3 transition"><i class="fa-solid fa-gift w-6"></i> Gacha</button>
+                </div>
+                <div id="menu-admin-desktop" class="hidden space-y-1">
+                    <div class="px-4 py-2 text-xs font-bold text-slate-400 uppercase">Quản lý</div>
+                    <button onclick="switchTab('admin-orders')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3"><i class="fa-solid fa-clipboard-list w-6"></i> Đơn hàng</button>
+                    <button onclick="switchTab('admin-users')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3"><i class="fa-solid fa-users w-6"></i> Hội viên</button>
+                    <button onclick="switchTab('admin-game')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3"><i class="fa-solid fa-gamepad w-6"></i> Game & Rank</button>
+                    <button onclick="switchTab('admin-vouchers')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3"><i class="fa-solid fa-ticket w-6"></i> Voucher</button>
+                    <button onclick="switchTab('admin-chat')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3"><i class="fa-solid fa-comments w-6"></i> Hỗ trợ</button>
+                    <button onclick="switchTab('admin-gacha')" class="menu-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 text-slate-600 font-medium flex items-center gap-3"><i class="fa-solid fa-gear w-6"></i> Cấu hình Gacha</button>
+                </div>
+            </div>
+            <div class="p-4 border-t bg-slate-50">
+                <button onclick="handleLogout()" class="w-full py-2 text-xs text-red-500 border border-red-200 rounded hover:bg-red-50 transition">Đăng xuất</button>
+            </div>
+        </aside>
+
+        <div class="md:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-slate-200 z-30 flex items-center justify-between px-4 shadow-sm">
+            <div class="flex items-center gap-2">
+                <div id="mobile-avatar-container" class="avatar-container w-8 h-8 frame-0" onclick="openProfileModal()">
+                    <img id="user-avatar-m" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="avatar-img bg-slate-100">
+                </div>
+                <div class="font-bold text-brand-700 text-lg">PrintShop</div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <div class="text-right">
+                    <p id="display-name-m" class="text-xs font-bold truncate w-24 text-right">User</p>
+                    <p id="display-role-m" class="hidden"></p>
+                    <div class="flex items-center justify-end gap-1">
+                        <span id="header-points" class="text-[10px] bg-yellow-100 text-yellow-700 px-1 rounded font-bold">0đ</span>
+                        <span id="header-food" class="text-[10px] bg-green-100 text-green-700 px-1 rounded font-bold"><i class="fa-solid fa-drumstick-bite"></i> 0</span>
+                    </div>
+                </div>
+                <button onclick="handleLogout()" class="w-8 h-8 bg-red-50 text-red-500 rounded-full flex items-center justify-center"><i class="fa-solid fa-right-from-bracket text-sm"></i></button>
+            </div>
+        </div>
+
+        <main class="flex-1 flex flex-col overflow-hidden bg-slate-50 relative pt-16 pb-20 md:pt-0 md:pb-0">
+            <div class="flex-1 overflow-y-auto p-4 md:p-8 relative scroll-smooth">
+                
+                <div id="view-user-home" class="view-section max-w-3xl mx-auto bg-white p-6 md:p-8 rounded-2xl shadow-sm hidden fade-in">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-xl md:text-2xl font-bold text-slate-800 flex items-center gap-2">
+                            <span class="bg-brand-100 text-brand-600 p-2 rounded-lg"><i class="fa-solid fa-file-arrow-up"></i></span> Đặt in tài liệu
+                        </h2>
+                    </div>
+                    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-6 flex gap-3 text-sm text-yellow-800">
+                        <i class="fa-solid fa-lightbulb mt-0.5"></i>
+                        <div><span class="font-bold">Mẹo:</span> 1 tờ in = 1 Điểm Hội Viên & 1 Thức ăn.<br>Nuôi Pet lớn để mở khóa hào quang & tiến hóa!</div>
+                    </div>
+                    <form onsubmit="handleCreateOrder(event)" class="space-y-5">
+                        <div><label class="block text-sm font-medium text-slate-700 mb-1">Link Drive / Tài liệu <span class="text-red-500">*</span></label><input type="url" id="order-link" required class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 outline-none focus:ring-2 focus:ring-brand-500 transition" placeholder="https://drive.google.com/..."></div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4"><div><label class="block text-sm font-medium text-slate-700 mb-1">Mã giảm giá</label><input type="text" id="order-voucher" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50 uppercase" placeholder="SALE50"></div><div><label class="block text-sm font-medium text-slate-700 mb-1">Ghi chú</label><input type="text" id="order-note" class="w-full p-3 border border-slate-200 rounded-xl bg-slate-50" placeholder="VD: In 2 mặt, đóng bìa..."></div></div>
+                        <button type="submit" class="w-full bg-brand-600 text-white py-3.5 rounded-xl font-bold hover:bg-brand-700 shadow-lg shadow-brand-500/20 active:scale-95 transition">Gửi Yêu Cầu Báo Giá</button>
+                    </form>
+                </div>
+
+                <div id="view-user-orders" class="view-section max-w-5xl mx-auto hidden fade-in"><h2 class="text-xl md:text-2xl font-bold mb-4 md:mb-6">Đơn hàng của tôi</h2><div id="user-orders-list" class="space-y-4 pb-4"></div></div>
+
+                <div id="view-user-pet" class="view-section max-w-4xl mx-auto hidden fade-in pb-20">
+                    <div class="bg-gradient-to-b from-slate-900 to-slate-800 rounded-3xl p-4 md:p-6 text-white relative overflow-hidden shadow-2xl min-h-[45vh] md:min-h-[65vh] flex flex-col items-center justify-between border border-slate-700 mb-6 pet-container-mobile">
+                        <div class="z-10 w-full flex justify-between items-start">
+                            <div class="bg-white/10 p-2 rounded-xl backdrop-blur-md border border-white/20">
+                                <h3 class="font-bold text-lg text-brand-300"><i class="fa-solid fa-dragon"></i> Thần Thú</h3>
+                                <p id="pet-level-display" class="text-sm font-mono text-white">Level 1</p>
+                                <button onclick="showDropRate()" class="mt-1 text-[10px] bg-blue-500/30 px-2 py-0.5 rounded hover:bg-blue-500/50 transition">
+                                    <i class="fa-solid fa-circle-info"></i> Xem tỉ lệ đào
+                                </button>
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <div class="bg-green-500/20 px-3 py-1 rounded-full text-sm font-bold backdrop-blur-md border border-green-500/50 text-green-300"><i class="fa-solid fa-drumstick-bite"></i> <span id="pet-food-display">0</span></div>
+                                <div class="bg-purple-500/20 px-3 py-1 rounded-full text-sm font-bold backdrop-blur-md border border-purple-500/50 text-purple-300"><i class="fa-solid fa-gem"></i> <span id="pet-stone-display">0</span></div>
+                            </div>
+                        </div>
+
+                        <div class="relative z-10 flex-1 flex flex-col items-center justify-center w-full pet-stage">
+                            <div id="pet-aura" class="aura-basic transition-all duration-1000"></div>
+                            <div id="pet-avatar-container" class="relative w-64 h-64 md:w-80 md:h-80 pet-model-mobile transition-all duration-500">
+                                <model-viewer 
+                                    id="pet-3d-model" 
+                                    src="" 
+                                    animation-name="Idle" 
+                                    autoplay 
+                                    camera-controls 
+                                    auto-rotate 
+                                    shadow-intensity="1" 
+                                    class="w-full h-full"
+                                    style="background-color: transparent;"
+                                    disable-zoom>
+                                </model-viewer>
+                            </div>
+                            
+                            <div class="w-full max-w-xs mt-4 md:mt-8 bg-black/50 p-3 rounded-2xl border border-white/10 backdrop-blur-sm">
+                                <div class="flex justify-between text-xs mb-1 font-bold text-slate-300"><span>EXP</span><span id="pet-xp-text">0 / 1</span></div>
+                                <div class="w-full bg-slate-700 rounded-full h-3 overflow-hidden shadow-inner">
+                                    <div id="pet-xp-bar" class="bg-gradient-to-r from-green-400 to-emerald-600 h-full rounded-full transition-all duration-300 relative" style="width: 0%">
+                                        <div class="absolute inset-0 bg-white/20 animate-pulse"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="z-10 w-full flex justify-center gap-4 mt-4 md:mt-6">
+                            <button onclick="handleFeedPet()" class="relative group bg-gradient-to-b from-orange-400 to-orange-600 text-white px-8 py-3 rounded-2xl font-bold shadow-[0_5px_0_rgb(194,65,12)] active:shadow-none active:translate-y-1 transition-all overflow-hidden">
+                                <div class="absolute inset-0 bg-white/20 group-hover:translate-x-full transition-transform duration-500 skew-x-12 -translate-x-full"></div>
+                                <span class="relative flex items-center gap-2"><i class="fa-solid fa-drumstick-bite"></i> Cho ăn</span>
+                            </button>
+                            <button onclick="handleEvolvePet()" id="btn-evolve" class="hidden bg-gradient-to-b from-purple-500 to-purple-700 text-white px-8 py-3 rounded-2xl font-bold shadow-[0_5px_0_rgb(107,33,168)] active:shadow-none active:translate-y-1 transition-all animate-pulse">
+                                <i class="fa-solid fa-bolt"></i> Tiến hóa
+                            </button>
+                        </div>
+                    </div>
+
+                 <div class="mining-cave rounded-2xl p-4 md:p-6 shadow-lg text-white">
+    <div class="flex items-center justify-between mb-4 border-b border-slate-600 pb-2">
+        <div>
+            <h3 class="font-bold text-xl text-yellow-400"><i class="fa-solid fa-pickaxe animate-bounce"></i> Hầm Mỏ Vô Tận</h3>
+            <p class="text-xs text-slate-400">Tự động tích lũy (Không giới hạn)</p>
+        </div>
+        <div class="text-right">
+            <span id="mining-status" class="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-1 rounded">Đang đào...</span>
+        </div>
+    </div>
+
+    <div class="flex flex-col md:flex-row items-center gap-6 mb-6">
+        <div class="relative w-24 h-24 shrink-0">
+            <svg class="w-full h-full" viewBox="0 0 100 100">
+                <circle class="text-slate-700 stroke-current" stroke-width="8" cx="50" cy="50" r="40" fill="transparent"></circle>
+                <circle id="mining-progress-ring" class="text-yellow-500 progress-ring-circle stroke-current" stroke-width="8" cx="50" cy="50" r="40" fill="transparent" stroke-dasharray="251.2" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center font-mono font-bold text-sm" id="mining-countdown">30:00</div>
+        </div>
+
+        <div class="flex-1 w-full space-y-3">
+            <div class="bg-slate-800/50 p-3 rounded-xl border border-slate-600 flex justify-between items-center">
+                <div>
+                    <div class="text-xs text-slate-400 uppercase font-bold">Lượt đào tích lũy</div>
+                    <div id="pending-rewards-count" class="text-3xl font-bold text-white">0</div>
+                </div>
+                <div class="text-3xl text-yellow-500/50"><i class="fa-solid fa-layer-group"></i></div>
+            </div>
+            
+            <button onclick="handleClaimMiningOne()" id="btn-claim-mining" disabled class="w-full bg-gradient-to-r from-yellow-500 to-yellow-600 text-black font-bold py-3 rounded-xl shadow-lg shadow-yellow-500/20 disabled:opacity-50 disabled:cursor-not-allowed hover:scale-[1.02] active:scale-95 transition group">
+                <i class="fa-solid fa-hammer group-active:rotate-45 transition-transform"></i> Đào Ngay (1 lượt)
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-slate-900/50 rounded-xl border border-slate-700 overflow-hidden flex flex-col h-40">
+        <div class="p-2 bg-slate-800 border-b border-slate-700 text-xs font-bold text-slate-400 uppercase flex justify-between items-center shrink-0">
+            <span><i class="fa-solid fa-clock-rotate-left"></i> Lịch sử gần đây</span>
+            <span onclick="clearMiningHistory()" class="cursor-pointer hover:text-white transition">Xóa</span>
+        </div>
+        <div id="mining-history-list" class="flex-1 overflow-y-auto p-2 space-y-2 text-xs scroll-smooth">
+            <div class="text-center text-slate-500 py-4 italic">Chưa có lịch sử đào.</div>
+        </div>
+    </div>
+</div>
+                </div>
+
+                <div id="view-user-member" class="view-section max-w-4xl mx-auto hidden fade-in">
+                    <div class="bg-gradient-to-br from-slate-800 to-black rounded-2xl p-8 text-white mb-6 shadow-2xl relative overflow-hidden border border-slate-700">
+                        <div class="absolute top-0 right-0 w-64 h-64 bg-brand-500/20 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl"></div>
+                        <div class="relative z-10 flex flex-col md:flex-row items-center gap-8">
+                            <div class="relative">
+                                <div id="member-avatar-preview" class="w-32 h-32 rounded-full avatar-container frame-0">
+                                    <img id="user-avatar-member" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" class="avatar-img bg-slate-800">
+                                </div>
+                                <div class="absolute -bottom-2 -right-2 bg-yellow-500 text-black text-xs font-bold px-2 py-1 rounded shadow-lg border border-white">Lv.<span id="member-lvl-badge">0</span></div>
+                            </div>
+                            
+                            <div class="flex-1 text-center md:text-left">
+                                <h2 class="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-yellow-500 mb-2" id="member-rank-name">Thành Viên Mới</h2>
+                                <p class="text-slate-400 text-sm mb-4">Cấp càng cao, khung ảnh càng VIP & Quà càng xịn!</p>
+                                <div class="w-full bg-slate-700/50 rounded-full h-4 mb-2 border border-slate-600">
+                                    <div id="member-progress-bar" class="bg-gradient-to-r from-yellow-400 to-orange-500 h-full rounded-full transition-all relative" style="width: 0%">
+                                        <div class="absolute right-0 top-0 bottom-0 w-2 bg-white/50 blur-sm"></div>
+                                    </div>
+                                </div>
+                                <p class="text-xs text-slate-400 font-mono">NEXT RANK: <span id="member-points" class="text-white">0</span> / <span id="member-next-level">100</span> PTS</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 hover:-translate-y-1 transition-transform">
+                            <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center mb-3"><i class="fa-solid fa-id-card"></i></div>
+                            <h3 class="font-bold mb-1">Khung Ảnh VIP</h3>
+                            <p class="text-xs text-slate-500">Mở khóa khung ảnh động Neon, Vàng, Kim Cương.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 hover:-translate-y-1 transition-transform">
+                            <div class="w-10 h-10 bg-pink-100 text-pink-600 rounded-lg flex items-center justify-center mb-3"><i class="fa-solid fa-rotate"></i></div>
+                            <h3 class="font-bold mb-1">Thêm lượt Gacha</h3>
+                            <p class="text-xs text-slate-500">Tăng số lần quay thưởng miễn phí mỗi ngày.</p>
+                        </div>
+                        <div class="bg-white p-5 rounded-xl shadow-sm border border-slate-100 hover:-translate-y-1 transition-transform">
+                            <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center mb-3"><i class="fa-solid fa-percent"></i></div>
+                            <h3 class="font-bold mb-1">Ưu đãi In ấn</h3>
+                            <p class="text-xs text-slate-500">Giảm giá trực tiếp % trên mỗi đơn hàng.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-user-rank" class="view-section max-w-4xl mx-auto hidden fade-in"><div class="text-center mb-8"><h2 class="text-2xl font-bold text-slate-800"><i class="fa-solid fa-trophy text-yellow-500"></i> Bảng Xếp Hạng</h2><p class="text-slate-500 text-sm">Đua top nhận Đá Tiến Hóa & Voucher khủng!</p></div><div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden"><div class="flex border-b"><button onclick="loadLeaderboard('week')" class="flex-1 py-3 text-sm font-bold text-brand-600 border-b-2 border-brand-600 bg-brand-50">Tuần Này</button><button onclick="loadLeaderboard('month')" class="flex-1 py-3 text-sm font-bold text-slate-500 hover:text-brand-600">Tháng Này</button></div><div class="p-4" id="leaderboard-container"></div><div class="bg-slate-50 p-4 border-t text-xs text-slate-500 space-y-2"><p class="font-bold text-slate-700">🏆 Phần thưởng Tuần:</p><p>• Top 1: Voucher 20% + 2 Đá Tiến Hóa</p><p>• Top 2: Voucher 10% + 1 Đá Tiến Hóa</p><p>• Top 3: Voucher 5%</p><p class="font-bold text-slate-700 mt-2">👑 Phần thưởng Tháng:</p><p>• Top 1: Voucher 80% + 8 Đá Tiến Hóa</p><p>• Top 2: Voucher 40% + 4 Đá Tiến Hóa</p><p>• Top 3: Voucher 20% + 2 Đá Tiến Hóa</p></div></div></div>
+                
+                <div id="view-user-gacha" class="view-section w-full max-w-4xl mx-auto hidden fade-in flex flex-col items-center justify-center min-h-[50vh] md:min-h-[60vh]"><div class="text-center space-y-2 mb-6 md:mb-8"><h2 class="text-2xl md:text-4xl font-bold text-gacha-600 uppercase tracking-wide"><i class="fa-solid fa-star text-yellow-400"></i> Vòng Quay</h2><p class="text-slate-500 text-xs md:text-base bg-white py-1 px-3 rounded-full shadow-sm inline-block border border-slate-100">Nhận Voucher miễn phí mỗi ngày!</p></div><div class="relative mb-8 group"><div class="relative w-[250px] h-[250px] md:w-[320px] md:h-[320px] mx-auto"><div id="gacha-wheel" class="w-full h-full rounded-full border-[8px] border-white shadow-2xl bg-[conic-gradient(#ec4899_0deg_90deg,#f472b6_90deg_180deg,#ec4899_180deg_270deg,#f472b6_270deg_360deg)] transition-transform duration-[4000ms] cubic-bezier(0.25, 0.1, 0.25, 1)"><div class="absolute inset-0 rounded-full border-4 border-gacha-500 opacity-50"></div></div><div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 md:w-20 md:h-20 bg-white rounded-full flex items-center justify-center shadow-[0_0_15px_rgba(0,0,0,0.1)] z-20 border-4 border-gacha-100"><i class="fa-solid fa-gift text-gacha-600 text-2xl md:text-3xl animate-bounce"></i></div><div class="absolute -top-6 left-1/2 -translate-x-1/2 w-8 h-12 md:w-10 md:h-14 bg-yellow-400 wheel-pointer z-30 shadow-md border-2 border-white"></div></div><div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] md:w-[400px] md:h-[400px] bg-pink-400 opacity-20 blur-3xl rounded-full -z-10"></div></div><div class="flex flex-col items-center gap-4 w-full px-4"><button id="btn-spin" onclick="handleSpinGacha()" class="w-full max-w-[200px] bg-gradient-to-r from-gacha-500 to-gacha-600 hover:from-gacha-600 hover:to-gacha-700 text-white py-3 rounded-2xl font-bold text-lg shadow-lg shadow-pink-500/30 transform active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed uppercase tracking-wider">Quay Ngay</button><div id="gacha-result-container" class="min-h-[3rem] text-center w-full px-2"><p id="gacha-result" class="font-bold text-base md:text-xl text-slate-700 break-words"></p></div></div></div>
+
+                <div id="view-admin-orders" class="view-section max-w-6xl mx-auto hidden fade-in pb-10"><h2 class="text-xl md:text-2xl font-bold mb-4 text-slate-800">Quản lý Đơn hàng</h2><div id="admin-orders-list" class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6"></div></div>
+                <div id="view-admin-chat" class="view-section max-w-6xl mx-auto hidden fade-in h-[calc(100vh-8rem)] md:h-[80vh]"><h2 class="text-xl md:text-2xl font-bold mb-4">Hỗ trợ khách hàng</h2><div class="bg-white border rounded-xl shadow-sm flex flex-col md:flex-row h-full overflow-hidden"><div class="w-full md:w-1/3 border-b md:border-b-0 md:border-r bg-slate-50 flex flex-col h-1/3 md:h-auto"><div class="p-3 border-b font-bold text-slate-600 text-sm">Khách hàng</div><div id="admin-chat-list" class="flex-1 overflow-y-auto"></div></div><div class="w-full md:w-2/3 flex flex-col bg-white h-2/3 md:h-auto" id="admin-chat-area"><div class="p-3 border-b flex justify-between items-center bg-slate-50 h-12 md:h-14 shrink-0"><span id="admin-chat-header" class="font-bold text-brand-700 text-sm truncate">Chọn khách hàng</span></div><div id="admin-chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50 text-sm"><div class="text-center text-slate-400 mt-10">Chưa chọn cuộc hội thoại nào</div></div><form onsubmit="sendAdminChat(event)" class="p-2 md:p-3 border-t flex gap-2 hidden shrink-0" id="admin-chat-form"><input id="admin-chat-input" type="text" class="flex-1 p-2 border rounded-lg text-sm" placeholder="Nhập tin nhắn..."><button type="submit" class="bg-brand-600 text-white p-2 px-4 rounded-lg"><i class="fa-solid fa-paper-plane"></i></button></form></div></div></div>
+                <div id="view-admin-vouchers" class="view-section max-w-4xl mx-auto hidden fade-in pb-10"><div class="flex justify-between items-center mb-6"><h2 class="text-xl font-bold">Mã Giảm Giá</h2><button onclick="document.getElementById('form-voucher-create').classList.toggle('hidden')" class="bg-green-600 text-white px-3 py-1.5 text-sm rounded hover:bg-green-700">+ Tạo</button></div><div id="form-voucher-create" class="bg-white p-4 rounded-xl shadow-sm mb-6 hidden border border-green-100"><form onsubmit="handleCreateVoucher(event)" class="grid grid-cols-1 md:grid-cols-4 gap-3"><input type="text" id="v-code" required class="p-2 border rounded uppercase text-sm" placeholder="Mã (VD: TET)"><select id="v-type" class="p-2 border rounded text-sm"><option value="percent">Giảm %</option><option value="fixed">Trừ tiền</option><option value="freeship">Free Ship</option></select><input type="number" id="v-value" required class="p-2 border rounded text-sm" placeholder="Giá trị"><input type="number" id="v-qty" required class="p-2 border rounded text-sm" placeholder="SL"><button type="submit" class="md:col-span-4 bg-green-600 text-white py-2 rounded font-bold text-sm">Lưu</button></form></div><div class="bg-white rounded-xl shadow overflow-hidden overflow-x-auto"><table class="w-full text-left min-w-[500px]"><thead class="bg-slate-100 text-xs uppercase text-slate-500"><tr><th class="p-3">Mã</th><th class="p-3">Loại</th><th class="p-3">Giá trị</th><th class="p-3">SL</th><th class="p-3 text-right">Xóa</th></tr></thead><tbody id="voucher-list" class="text-sm"></tbody></table></div></div>
+               <div id="view-admin-gacha" class="view-section max-w-4xl mx-auto hidden fade-in pb-10">
+    <h2 class="text-xl font-bold mb-4">Cấu hình Vòng Quay (Gacha)</h2>
+    <div class="bg-white p-4 md:p-6 rounded-xl shadow-sm">
+        <div class="grid grid-cols-12 gap-2 mb-2 text-xs font-bold text-slate-500 uppercase text-center">
+            <div class="col-span-1">#</div>
+            <div class="col-span-3 text-left">Tên hiển thị</div>
+            <div class="col-span-3">Loại quà</div>
+            <div class="col-span-2">Giá trị</div>
+            <div class="col-span-2">Tỉ lệ (%)</div>
+            <div class="col-span-1">Xóa</div>
+        </div>
+        <div id="gacha-config-container" class="space-y-3"></div>
+        
+        <button onclick="addGachaItemRow()" class="mt-4 text-sm text-brand-600 font-bold hover:underline flex items-center gap-1">
+            <i class="fa-solid fa-plus"></i> Thêm phần thưởng
+        </button>
+        
+        <hr class="my-4 border-slate-100">
+        
+        <div class="flex justify-between items-center">
+            <p class="text-xs text-slate-400 italic">Tổng tỉ lệ phải bằng 100%</p>
+            <button onclick="saveGachaSettings()" class="bg-brand-600 text-white px-6 py-2 rounded-xl font-bold shadow hover:bg-brand-700 active:scale-95 transition">
+                <i class="fa-solid fa-save mr-1"></i> Lưu Cấu Hình
+            </button>
+        </div>
+    </div>
+</div>
+                <div id="view-admin-users" class="view-section max-w-6xl mx-auto hidden fade-in pb-10"><h2 class="text-xl font-bold mb-4">Quản lý Hội Viên & Cấp Đồ</h2><div class="bg-white rounded-xl shadow-sm overflow-hidden overflow-x-auto"><table class="w-full text-left text-sm min-w-[700px]"><thead class="bg-slate-100 text-xs uppercase text-slate-500 font-bold"><tr><th class="p-3">Thành viên</th> <th class="p-3 text-center">Điểm</th><th class="p-3 text-center">Thức ăn</th><th class="p-3 text-center">Đá TH</th> <th class="p-3 text-center">Gacha</th> <th class="p-3 text-right">Tùy chỉnh</th></tr></thead><tbody id="admin-users-list"></tbody></table></div></div>
+                <div id="view-admin-game" class="view-section max-w-4xl mx-auto hidden fade-in pb-10"><h2 class="text-xl font-bold mb-4">Quản lý Game & Rank</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-6"><div class="bg-white p-6 rounded-xl shadow-sm border border-red-100"><h3 class="font-bold text-lg mb-2 text-red-600"><i class="fa-solid fa-trophy"></i> Reset Bảng Xếp Hạng</h3><p class="text-sm text-slate-500 mb-4">Dùng khi hết tuần hoặc hết tháng để bắt đầu đua top mới.</p><div class="flex gap-2"><button onclick="handleResetRank('week')" class="flex-1 bg-red-100 text-red-600 py-2 rounded font-bold hover:bg-red-200 transition">Reset Top Tuần</button><button onclick="handleResetRank('month')" class="flex-1 bg-red-600 text-white py-2 rounded font-bold hover:bg-red-700 transition">Reset Top Tháng</button></div></div><div class="bg-white p-6 rounded-xl shadow-sm"><h3 class="font-bold text-lg mb-2 text-brand-600"><i class="fa-solid fa-dragon"></i> Cấu hình Pet</h3><p class="text-sm text-slate-500 mb-2">XP Cấp 1-10: = Level.<br>XP Cấp 11+: = Level + (Level-10)*2</p></div></div></div>
+
+            </div>
+        </main>
+
+        <nav id="mobile-nav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around items-center h-16 z-40 pb-safe hidden"></nav>
+    </div>
+
+    <div id="profile-modal" class="fixed inset-0 bg-black bg-opacity-50 z-[100] hidden flex items-center justify-center fade-in px-4">
+        <div class="bg-white rounded-2xl p-5 w-full max-w-sm relative shadow-2xl">
+            <button onclick="document.getElementById('profile-modal').classList.add('hidden')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600 w-8 h-8 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            <h3 class="text-lg font-bold mb-4 text-center">Chỉnh sửa hồ sơ</h3>
+            <form onsubmit="handleUpdateProfile(event)" class="space-y-4">
+                <div class="text-center">
+                    <label class="block text-xs font-bold text-slate-600 mb-2">Link Ảnh Đại Diện (URL)</label>
+                    <input type="file" id="profile-file" accept="image/*" class="hidden" onchange="handleImagePreview(this)">
+                    <div class="flex justify-center">
+                        <div class="w-20 h-20 rounded-full border-2 border-dashed border-slate-300 flex items-center justify-center cursor-pointer overflow-hidden relative" onclick="document.getElementById('profile-file').click()">
+                            <img id="preview-avatar" src="" class="absolute inset-0 w-full h-full object-cover hidden">
+                            <span class="text-xs text-slate-400"><i class="fa-solid fa-camera"></i> Tải ảnh</span>
+                        </div>
+                    </div>
+                    <input type="hidden" id="profile-avatar-base64">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Tên hiển thị</label>
+                    <input type="text" id="profile-name" class="w-full p-2 border rounded-lg text-sm" placeholder="Tên mới...">
+                </div>
+                <button type="submit" class="w-full bg-brand-600 text-white py-2.5 rounded-xl font-bold hover:bg-brand-700">Lưu Thay Đổi</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="gift-modal" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center fade-in px-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl w-full max-w-md relative shadow-2xl overflow-hidden">
+        <div class="bg-brand-600 p-4 flex justify-between items-center text-white">
+            <div>
+                <h3 class="text-lg font-bold"><i class="fa-solid fa-user-gear"></i> Quản lý Hội Viên</h3>
+                <p id="gift-target-email" class="text-xs opacity-90 truncate max-w-[250px]"></p>
+            </div>
+            <button onclick="document.getElementById('gift-modal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="p-6 overflow-y-auto max-h-[80vh]">
+           <form onsubmit="handleAdminGift(event)" class="space-y-5">
+    <input type="hidden" id="gift-uid">
+    
+    <div>
+        <h4 class="text-xs font-bold text-slate-400 uppercase mb-3 border-b pb-1">Tài nguyên (+/-)</h4>
+        <div class="bg-blue-50 p-2 text-[10px] text-blue-600 mb-2 rounded border border-blue-100">
+            <i class="fa-solid fa-circle-info"></i> Lưu ý: Thay đổi "Điểm" ở đây sẽ <b>tự động cộng/trừ</b> vào cả Bảng Xếp Hạng (Tuần/Tháng).
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Điểm</label><div class="relative"><span class="absolute left-3 top-2.5 text-yellow-500"><i class="fa-solid fa-star"></i></span><input type="number" id="gift-points" class="w-full pl-9 p-2 border border-slate-200 rounded-lg text-sm font-bold" placeholder="0"></div></div>
+            <div><label class="block text-xs font-bold text-slate-700 mb-1">Thức ăn</label><div class="relative"><span class="absolute left-3 top-2.5 text-green-600"><i class="fa-solid fa-drumstick-bite"></i></span><input type="number" id="gift-food" class="w-full pl-9 p-2 border border-slate-200 rounded-lg text-sm font-bold" placeholder="0"></div></div>
+            <div><label class="block text-xs font-bold text-purple-700 mb-1">Đá Tiến Hóa</label><div class="relative"><span class="absolute left-3 top-2.5 text-purple-600"><i class="fa-solid fa-bolt"></i></span><input type="number" id="gift-stones" class="w-full pl-9 p-2 border border-slate-200 rounded-lg text-sm font-bold bg-purple-50" placeholder="0"></div></div>
+            <div><label class="block text-xs font-bold text-pink-700 mb-1">Lượt quay</label><div class="relative"><span class="absolute left-3 top-2.5 text-pink-600"><i class="fa-solid fa-rotate"></i></span><input type="number" id="gift-spins" class="w-full pl-9 p-2 border border-slate-200 rounded-lg text-sm font-bold bg-pink-50" placeholder="0"></div></div>
+        </div>
+    </div>
+
+    <div class="bg-yellow-50 p-3 rounded-xl border border-yellow-200 relative">
+        <h4 class="text-xs font-bold text-yellow-700 uppercase mb-2 flex items-center gap-2"><i class="fa-solid fa-crown"></i> Cấp Danh Hiệu Vip</h4>
+        
+        <div class="absolute top-3 right-3">
+            <label class="flex items-center gap-1 text-[10px] font-bold text-red-500 cursor-pointer">
+                <input type="checkbox" id="gift-remove-title" class="accent-red-500"> Xóa danh hiệu
+            </label>
+        </div>
+
+        <div class="space-y-2">
+            <input type="text" id="gift-title-text" class="w-full p-2 border rounded text-sm" placeholder="Tên danh hiệu (VD: Độc Cô Cầu Bại)">
+            <div class="grid grid-cols-2 gap-2">
+                <select id="gift-title-class" class="p-2 border rounded text-sm">
+                    <option value="">-- Chọn Màu --</option>
+                    <option value="rank-fire-1">🔥 Vàng Cam (Top 1)</option>
+                    <option value="rank-fire-2">❄️ Xanh Băng (Top 2)</option>
+                    <option value="rank-fire-3">🔮 Tím Ma Đạo (Top 3)</option>
+                </select>
+                <input type="number" id="gift-title-days" class="p-2 border rounded text-sm" placeholder="Hạn (Ngày)">
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-600 mb-2 cursor-pointer" onclick="document.getElementById('adv-pet').classList.toggle('hidden')"><i class="fa-solid fa-gear"></i> Chỉnh Level Pet (Nâng cao) <i class="fa-solid fa-chevron-down ml-auto"></i></label>
+        <div id="adv-pet" class="hidden grid grid-cols-2 gap-3 mt-2"><input type="number" id="gift-pet-level" class="w-full p-2 border rounded text-sm" placeholder="Set Level (VD: 10)"><input type="number" id="gift-pet-form" class="w-full p-2 border rounded text-sm" placeholder="Set Form (0-3)"></div>
+    </div>
+
+    <div class="pt-2"><button type="submit" class="w-full bg-gradient-to-r from-brand-600 to-brand-700 text-white py-3 rounded-xl font-bold hover:shadow-lg active:scale-95 transition"><i class="fa-solid fa-save mr-2"></i> Lưu Thay Đổi</button></div>
+</form>
+        </div>
+    </div>
+</div>
+
+    <div id="rate-modal" class="fixed inset-0 bg-black/80 z-[100] hidden flex items-center justify-center fade-in px-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md p-6 relative">
+            <button onclick="document.getElementById('rate-modal').classList.add('hidden')" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+            <h3 class="text-xl font-bold mb-1 text-center text-brand-700">Tỉ Lệ Đào Mỏ</h3>
+            <p class="text-center text-xs text-slate-500 mb-4">Áp dụng cho Level Pet hiện tại: <span id="rate-current-lvl" class="font-bold text-brand-600">1</span></p>
+            <div class="space-y-3">
+                <div class="flex justify-between items-center p-2 bg-slate-50 rounded border border-slate-100"><span class="text-sm font-bold text-slate-600">Rỗng (Không có gì)</span><span id="rate-empty" class="text-sm font-mono font-bold text-slate-400">0%</span></div>
+                <div class="flex justify-between items-center p-2 bg-green-50 rounded border border-green-100"><span class="text-sm font-bold text-green-700">Tài nguyên (Điểm/XP)</span><span id="rate-resource" class="text-sm font-mono font-bold text-green-600">0%</span></div>
+                <div class="flex justify-between items-center p-2 bg-blue-50 rounded border border-blue-100"><span class="text-sm font-bold text-blue-700">Voucher Thường (1-10%)</span><span id="rate-common" class="text-sm font-mono font-bold text-blue-600">0%</span></div>
+                <div class="flex justify-between items-center p-2 bg-purple-50 rounded border border-purple-100"><span class="text-sm font-bold text-purple-700">Voucher Hiếm (11-50%)</span><span id="rate-rare" class="text-sm font-mono font-bold text-purple-600">0%</span></div>
+                <div class="flex justify-between items-center p-2 bg-red-50 rounded border border-red-100 relative overflow-hidden"><div class="absolute inset-0 bg-yellow-400/10 animate-pulse"></div><span class="text-sm font-bold text-red-700 relative z-10"><i class="fa-solid fa-crown text-yellow-500"></i> Voucher VIP (51-100%)</span><span id="rate-legend" class="text-sm font-mono font-bold text-red-600 relative z-10">0%</span></div>
+            </div>
+            <p class="mt-4 text-[10px] text-center text-slate-400 italic">* Tỉ lệ rơi đồ xịn tăng theo Level của Pet.</p>
+        </div>
+    </div>
+
+    <div id="chat-widget" class="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 hidden"><div id="chat-box" class="hidden bg-white w-[85vw] md:w-80 h-[60vh] md:h-96 shadow-2xl rounded-2xl flex flex-col overflow-hidden mb-2 border border-slate-200 slide-up origin-bottom-right"><div class="bg-brand-600 p-3 text-white font-bold flex justify-between items-center text-sm"><span><i class="fa-solid fa-headset mr-2"></i> Hỗ trợ</span><button onclick="toggleChat()" class="hover:text-slate-200"><i class="fa-solid fa-xmark text-lg"></i></button></div><div id="chat-messages" class="flex-1 p-3 overflow-y-auto bg-slate-50 space-y-2 text-sm"></div><form onsubmit="sendUserChat(event)" class="p-2 border-t bg-white flex gap-2"><input id="chat-input" type="text" class="flex-1 p-2 border rounded-lg text-sm outline-none" placeholder="Nhập tin nhắn..."><button type="submit" class="bg-brand-600 text-white p-2 rounded-lg"><i class="fa-solid fa-paper-plane"></i></button></form></div><button onclick="toggleChat()" class="w-12 h-12 md:w-14 md:h-14 bg-brand-600 text-white rounded-full shadow-lg flex items-center justify-center text-xl md:text-2xl hover:bg-brand-700 transition transform active:scale-90"><i class="fa-regular fa-comment-dots"></i></button></div>
+    <div id="payment-modal" class="fixed inset-0 bg-black bg-opacity-50 z-[100] hidden flex items-center justify-center fade-in px-4"><div class="bg-white rounded-2xl p-5 w-full max-w-md relative shadow-2xl"><button onclick="closePaymentModal()" class="absolute top-3 right-3 text-slate-400 hover:text-slate-600 bg-slate-100 w-8 h-8 rounded-full flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button><h3 class="text-lg md:text-xl font-bold mb-4 text-center">Thanh Toán</h3><div class="flex gap-2 mb-6 bg-slate-100 p-1 rounded-lg"><button onclick="setPaymentMethod('transfer')" id="btn-pay-transfer" class="flex-1 py-2 rounded-md font-bold text-xs md:text-sm bg-white shadow-sm text-brand-600 transition">Chuyển khoản</button><button onclick="setPaymentMethod('cod')" id="btn-pay-cod" class="flex-1 py-2 rounded-md font-bold text-xs md:text-sm text-slate-500 transition">Tiền mặt</button></div><div id="pay-content-transfer" class="text-center"><img id="qr-image" src="" class="w-40 h-40 md:w-48 md:h-48 mx-auto border-2 border-brand-100 rounded-lg mb-3 p-2" alt="QR Code"><p class="font-mono font-bold text-lg text-slate-800" id="qr-amount"></p><p class="text-xs text-slate-400 mt-2">Nội dung: <span id="qr-content" class="font-bold select-all"></span></p></div><div id="pay-content-cod" class="hidden text-center py-8"><i class="fa-solid fa-truck-fast text-5xl text-slate-300 mb-4"></i><p class="text-slate-700 font-medium text-sm">Thanh toán cho shipper khi nhận hàng.</p></div><button onclick="confirmPayment()" class="w-full mt-6 bg-brand-600 text-white py-3 rounded-xl font-bold hover:bg-brand-700 active:scale-95 transition">Xác nhận</button></div></div>
+
+   <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, query, where, orderBy, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp, getDoc, setDoc, getDocs, writeBatch, increment, limit, deleteField} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-messaging.js";
+        // !!! CONFIG FIREBASE CỦA BẠN !!!
+        const firebaseConfig = {
+            apiKey: "AIzaSyAJasDp1jt-1WpmWcdSO7CMmm4XyOEdlxs",
+            authDomain: "vinhprintshop.firebaseapp.com",
+            projectId: "vinhprintshop",
+            storageBucket: "vinhprintshop.firebasestorage.app",
+            messagingSenderId: "210161218724",
+            appId: "1:210161218724:web:d60b386d4cc814b5b46231",
+            measurementId: "G-NJX87GF0NH"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+const messaging = getMessaging(app);
+        // --- HÀM HỖ TRỢ NÉN ẢNH ---
+        const resizeImage = (file, maxWidth = 300) => {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.src = event.target.result;
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+                        if (width > maxWidth) {
+                            height *= maxWidth / width;
+                            width = maxWidth;
+                        }
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', 0.7));
+                    };
+                };
+            });
+        };
+
+        const ADMIN_EMAIL = "phuvinhtrannguyen@gmail.com";
+        let currentUser = null;
+        let activeChatUserId = null; 
+        let userDataListener = null;
+        let miningInterval = null;
+        window.setupPushNotification = async (user) => {
+            try {
+                // 1. Đăng ký Service Worker (File bạn vừa tạo trên PC)
+                if ('serviceWorker' in navigator) {
+                    const registration = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+                    console.log('Service Worker đã đăng ký:', registration);
+                }
+
+                // 2. Xin quyền thông báo từ trình duyệt
+                const permission = await Notification.requestPermission();
+                if (permission === 'granted') {
+                    // 3. Lấy Token thiết bị (CẦN THAY KEY VAPID CỦA BẠN VÀO DƯỚI)
+                    const currentToken = await getToken(messaging, { 
+                        vapidKey: 'BD_nm0wUVRJqEoWtqaVIh5sG4iB2Fh6K3eliZLQhevSekuntL4FASYpFSyVgZXDHa0fZ9pXjaepSl5oJolGGlWU' 
+                    });
+
+                    if (currentToken) {
+                        console.log('FCM Token:', currentToken);
+                        // 4. Lưu Token vào Database của User để Admin biết đường gửi
+                        await setDoc(doc(db, "users", user.uid), { 
+                            fcmToken: currentToken 
+                        }, { merge: true });
+                        
+                        // showToast("Đã bật thông báo đẩy thành công!");
+                    } else {
+                        console.log('Không lấy được Token. Cần có VAPID Key chuẩn.');
+                    }
+                } else {
+                    console.log("Quyền thông báo bị từ chối.");
+                }
+            } catch (err) {
+                console.error('Lỗi kích hoạt thông báo:', err);
+            }
+        };
+
+        // --- Lắng nghe tin nhắn khi đang mở web (Foreground) ---
+        onMessage(messaging, (payload) => {
+            console.log('Nhận tin nhắn foreground:', payload);
+            const { title, body } = payload.notification;
+            // Hiện Toast trong web
+            showToast(`🔔 ${title}: ${body}`);
+            // Phát âm thanh
+            document.getElementById('notif-sound').play().catch(()=>{});
+        });
+        // Debug
+        const debugLog = (msg) => { console.log(msg); const errDiv = document.getElementById('debug-error'); if (msg.toLowerCase().includes('error')) { errDiv.innerText = msg; errDiv.classList.remove('hidden'); } };
+        const requestNotificationPermission = () => { if (!("Notification" in window)) return; if (Notification.permission !== "granted") Notification.requestPermission(); };
+        const formatTime = (timestamp) => { if (!timestamp) return '...'; const date = timestamp.toDate(); const pad = (n) => n < 10 ? '0' + n : n; return `${pad(date.getHours())}:${pad(date.getMinutes())} ${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()}`; };
+
+        // --- AUTH & SETUP ---
+        let isLogin = true;
+        window.toggleAuthMode = () => { isLogin = !isLogin; document.getElementById('auth-title').innerText = isLogin ? "Đăng nhập" : "Đăng ký"; document.getElementById('inp-name').classList.toggle('hidden'); document.getElementById('btn-auth').innerText = isLogin ? "Đăng Nhập" : "Đăng Ký"; document.getElementById('btn-toggle-auth').innerText = isLogin ? "Chưa có tài khoản? Đăng ký ngay" : "Đã có tài khoản? Đăng nhập"; };
+        window.handleLogout = () => signOut(auth);
+
+        // --- NAVIGATION ---
+        window.switchTab = (tabId) => {
+            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            updateActiveNav(tabId);
+            if (tabId === 'user-rank') loadLeaderboard('week');
+        };
+        function updateActiveNav(tabId) { document.querySelectorAll('.nav-btn, .menu-item').forEach(btn => { if (btn.dataset?.tab === tabId || btn.getAttribute('onclick')?.includes(tabId)) { btn.classList.add('text-brand-600', 'bg-slate-50'); btn.classList.remove('text-slate-600', 'text-slate-400'); } else { btn.classList.remove('text-brand-600', 'bg-slate-50'); btn.classList.add('text-slate-600'); } }); }
+        
+       function renderMobileNav(role) {
+    const nav = document.getElementById('mobile-nav');
+    nav.classList.remove('hidden');
+    nav.innerHTML = '';
+
+    if (role === 'admin') {
+        // Admin menu
+        nav.innerHTML = `
+            <button onclick="switchTab('admin-orders')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-slate-400" data-tab="admin-orders"><i class="fa-solid fa-clipboard-list text-lg"></i><span class="text-[9px]">Đơn</span></button>
+            <button onclick="switchTab('admin-users')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-slate-400" data-tab="admin-users"><i class="fa-solid fa-users text-lg"></i><span class="text-[9px]">Hội viên</span></button>
+            <button onclick="switchTab('admin-game')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-slate-400" data-tab="admin-game"><i class="fa-solid fa-gamepad text-lg"></i><span class="text-[9px]">Game</span></button>
+            <button onclick="switchTab('admin-vouchers')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-slate-400" data-tab="admin-vouchers"><i class="fa-solid fa-ticket text-lg"></i><span class="text-[9px]">Voucher</span></button>
+            <button onclick="switchTab('admin-gacha')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-slate-400" data-tab="admin-gacha"><i class="fa-solid fa-gear text-lg"></i><span class="text-[9px]">Cấu hình</span></button>
+        `;
+    } else {
+        // User menu - Đã thêm Gacha và dùng flex-1 để chia đều 6 cột
+        nav.innerHTML = `
+            <button onclick="switchTab('user-home')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-brand-600" data-tab="user-home">
+                <i class="fa-solid fa-plus-circle text-lg"></i>
+                <span class="text-[9px] font-medium">In ấn</span>
+            </button>
+            <button onclick="switchTab('user-orders')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-slate-400" data-tab="user-orders">
+                <i class="fa-solid fa-list text-lg"></i>
+                <span class="text-[9px] font-medium">Đơn</span>
+            </button>
+            <button onclick="switchTab('user-pet')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-slate-400" data-tab="user-pet">
+                <i class="fa-solid fa-dragon text-lg"></i>
+                <span class="text-[9px] font-medium">Pet</span>
+            </button>
+            <button onclick="switchTab('user-rank')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-slate-400" data-tab="user-rank">
+                <i class="fa-solid fa-trophy text-lg"></i>
+                <span class="text-[9px] font-medium">Rank</span>
+            </button>
+            <button onclick="switchTab('user-member')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-slate-400" data-tab="user-member">
+                <i class="fa-solid fa-crown text-lg"></i>
+                <span class="text-[9px] font-medium">Hội viên</span>
+            </button>
+            <button onclick="switchTab('user-gacha')" class="flex-1 flex flex-col items-center justify-center gap-1 nav-btn py-1 text-pink-500" data-tab="user-gacha">
+                <i class="fa-solid fa-gift text-lg animate-bounce"></i>
+                <span class="text-[9px] font-medium">Gacha</span>
+            </button>
+        `;
+            }
+        }
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            if (user) {
+                document.getElementById('auth-screen').classList.add('hidden');
+                document.getElementById('main-app').classList.remove('hidden');
+                requestNotificationPermission();
+                
+                try {
+                    if (user.email === ADMIN_EMAIL) {
+                        document.getElementById('display-role-d').innerText = "Quản trị viên";
+                        const roleM = document.getElementById('display-role-m'); if(roleM) roleM.innerText = "Admin";
+                        document.getElementById('menu-admin-desktop').classList.remove('hidden');
+                        document.getElementById('chat-widget').classList.add('hidden'); 
+                        renderMobileNav('admin'); switchTab('admin-orders');
+                        initAdminOrders(); initAdminVouchers(); initAdminGacha(); initAdminChatList(); initAdminUsers();
+                        initNotificationListener('admin', user.uid);
+                    } else {
+                        document.getElementById('display-role-d').innerText = "Thành viên";
+                        const roleM = document.getElementById('display-role-m'); if(roleM) roleM.innerText = "Member";
+                        document.getElementById('menu-user-desktop').classList.remove('hidden');
+                        document.getElementById('chat-widget').classList.remove('hidden');
+                        renderMobileNav('user'); switchTab('user-home');
+                        initUserOrders(user.uid); initUserChat(user.uid); listenUserData(user.uid);
+                    initNotificationListener('user', user.uid);
+                    }
+                } catch (err) { debugLog("Init Error: " + err.message); }
+            } else {
+                document.getElementById('auth-screen').classList.remove('hidden');
+                document.getElementById('main-app').classList.add('hidden');
+            }
+        });
+
+        window.handleAuthSubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('inp-email').value;
+            const pass = document.getElementById('inp-password').value;
+            const name = document.getElementById('inp-name').value;
+            try {
+                if (isLogin) {
+                    await signInWithEmailAndPassword(auth, email, pass);
+                } else {
+                    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                    if(name) await updateProfile(cred.user, { displayName: name });
+                    
+                    // FIX: Thêm lastMiningTime: serverTimestamp() vào đây
+                    await setDoc(doc(db, "users", cred.user.uid), { 
+                        lastMiningTime: serverTimestamp(), 
+                        points: 0, 
+                        petFood: 0, 
+                        evolutionStones: 0, 
+                        membershipLevel: 0, 
+                        weekScore: 0, 
+                        monthScore: 0, 
+                        spins: 0, 
+                        pet: { level: 1, currentXp: 0, form: 0 } 
+                    });
+                }
+                showToast("Thành công!");
+            } catch (e) { 
+                document.getElementById('auth-error').innerText = e.message; 
+                document.getElementById('auth-error').classList.remove('hidden'); 
+            }
+        };
+
+        // --- USER PROFILE ---
+        window.openProfileModal = () => document.getElementById('profile-modal').classList.remove('hidden');
+        window.handleImagePreview = (input) => {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    const img = document.getElementById('preview-avatar');
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    document.getElementById('profile-avatar-base64').value = e.target.result;
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+        window.handleUpdateProfile = async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            btn.innerText = "Đang xử lý...";
+            btn.disabled = true;
+
+            const newName = document.getElementById('profile-name').value.trim();
+            const fileInput = document.getElementById('profile-file');
+            const file = fileInput.files[0];
+
+            try {
+                const firestoreUpdates = {};
+                if (newName) firestoreUpdates.displayName = newName;
+                if (file) {
+                    if (!file.type.startsWith('image/')) throw new Error("Vui lòng chỉ chọn file ảnh!");
+                    const compressedBase64 = await resizeImage(file, 300);
+                    firestoreUpdates.photoURL = compressedBase64;
+                }
+
+                if (Object.keys(firestoreUpdates).length > 0) {
+                    await setDoc(doc(db, "users", currentUser.uid), firestoreUpdates, { merge: true });
+                    if (newName && newName !== currentUser.displayName) {
+                        await updateProfile(currentUser, { displayName: newName });
+                    }
+                    showToast("Cập nhật hồ sơ thành công!");
+                    document.getElementById('profile-modal').classList.add('hidden');
+                    
+                    if(firestoreUpdates.displayName) {
+                        document.getElementById('display-name-d').innerText = firestoreUpdates.displayName;
+                        document.getElementById('display-name-m').innerText = firestoreUpdates.displayName;
+                    }
+                    if(firestoreUpdates.photoURL) {
+                        document.getElementById('user-avatar-d').src = firestoreUpdates.photoURL;
+                        document.getElementById('user-avatar-m').src = firestoreUpdates.photoURL;
+                        document.getElementById('user-avatar-member').src = firestoreUpdates.photoURL;
+                    }
+                }
+            } catch (err) {
+                console.error(err);
+                if(err.code === 'auth/invalid-profile-attribute') {
+                     showToast("Đã lưu ảnh thành công (Database)!", 'success');
+                     document.getElementById('profile-modal').classList.add('hidden');
+                } else {
+                    showToast("Lỗi: " + err.message, 'error');
+                }
+            } finally {
+                btn.innerText = originalText;
+                btn.disabled = false;
+            }
+        };
+
+        // --- CẬP NHẬT: USER DATA & PET 3D (10 HÌNH THÁI & MINING) ---
+        // --- 1. HÀM NGHE DỮ LIỆU USER (ĐÃ SỬA NÚT TIẾN HÓA & DANH HIỆU) ---
+        function listenUserData(uid) {
+            const PET_MODELS_10 = [
+                "https://modelviewer.dev/shared-assets/models/Astronaut.glb",
+                "https://modelviewer.dev/shared-assets/models/RobotExpressive.glb",
+                "https://modelviewer.dev/shared-assets/models/RobotExpressive.glb",
+                "https://models.readyplayer.me/64f026369298539659b95988.glb",
+                "https://modelviewer.dev/shared-assets/models/shishkebab.glb",
+                "https://modelviewer.dev/shared-assets/models/NeilArmstrong.glb",
+                "https://modelviewer.dev/shared-assets/models/Embers.glb",
+                "https://modelviewer.dev/shared-assets/models/AlphaBlendModeTest.glb",
+                "https://modelviewer.dev/shared-assets/models/DamagedHelmet.glb",
+                "https://modelviewer.dev/shared-assets/models/ToyTrain.glb"
+            ];
+
+            userDataListener = onSnapshot(doc(db, "users", uid), (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+
+                    // --- FIX: TỰ ĐỘNG KHỞI TẠO THỜI GIAN NẾU THIẾU ---
+                    if (!data.lastMiningTime) {
+                        updateDoc(doc(db, "users", uid), { lastMiningTime: serverTimestamp() });
+                        return; 
+                    }
+
+                    // --- Cập nhật thông tin cơ bản & Danh hiệu ---
+                    const name = data.displayName || currentUser.displayName || "User";
+                    const avatar = data.photoURL || currentUser.photoURL || "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+                    
+                    // Xử lý Danh hiệu
+                    let titleHtml = "";
+                    if (data.specialTitle && data.titleExpiredAt) {
+                        const expiredAt = data.titleExpiredAt.toDate();
+                        const now = new Date();
+                        if (now < expiredAt) {
+                            titleHtml = `<span class="rank-title ${data.titleClass}">${data.specialTitle}</span>`;
+                        }
+                    }
+
+                    // --- SỬA: Hiển thị danh hiệu trên cả Desktop và Mobile ---
+document.getElementById('display-name-d').innerHTML = `
+    <div class="flex flex-col items-center">
+        <span>${name}</span>
+        ${titleHtml ? `<div class="mt-1">${titleHtml}</div>` : ''}
+    </div>
+`;
+
+// Mobile thường nhỏ, nên ta để danh hiệu xuống dòng hoặc thu nhỏ
+document.getElementById('display-name-m').innerHTML = `
+    <div class="flex flex-col items-end">
+        <span class="truncate w-24 text-right">${name}</span>
+        ${titleHtml ? `<div class="scale-75 origin-right -mt-0.5">${titleHtml}</div>` : ''}
+    </div>
+`;
+                    document.getElementById('user-avatar-d').src = avatar;
+                    document.getElementById('user-avatar-m').src = avatar;
+                    document.getElementById('user-avatar-member').src = avatar;
+                    document.getElementById('header-points').innerText = `${data.points || 0}đ`;
+                    document.getElementById('header-food').innerHTML = `<i class="fa-solid fa-drumstick-bite"></i> ${data.petFood || 0}`;
+
+                    // --- Cập nhật Rank ---
+                    const level = Math.min(100, Math.floor((data.points || 0) / 100));
+                    let rankIndex = level < 10 ? 1 : level < 30 ? 2 : level < 50 ? 3 : 4;
+                    if(level < 1) rankIndex = 0;
+                    
+                    const frameClass = `frame-${rankIndex}`;
+                    ['desktop-avatar-container', 'mobile-avatar-container', 'member-avatar-preview'].forEach(id => {
+                        const el = document.getElementById(id);
+                        if(el) el.className = el.className.replace(/frame-\d/g, '') + ` ${frameClass} avatar-container`;
+                    });
+                    document.getElementById('member-lvl-badge').innerText = level;
+                    document.getElementById('member-progress-bar').style.width = `${(data.points || 0) % 100}%`;
+                    document.getElementById('member-points').innerText = data.points || 0;
+                    document.getElementById('member-next-level').innerText = (level + 1) * 100;
+
+                    // --- CẬP NHẬT PET & TIẾN HÓA ---
+                    const pet = data.pet || { level: 1, currentXp: 0, form: 0 };
+                    let xpNeeded = Math.max(10, pet.level * 10);
+                    
+                    document.getElementById('pet-level-display').innerText = `Level ${pet.level}`;
+                    document.getElementById('pet-food-display').innerText = data.petFood || 0;
+                    document.getElementById('pet-stone-display').innerText = data.evolutionStones || 0;
+                    document.getElementById('pet-xp-text').innerText = `${pet.currentXp} / ${xpNeeded}`;
+                    document.getElementById('pet-xp-bar').style.width = `${Math.min(100, (pet.currentXp / xpNeeded) * 100)}%`;
+
+                    const nextFormLevel = (pet.form + 1) * 10;
+                    const btnEvolve = document.getElementById('btn-evolve');
+                    
+                    if (pet.level >= nextFormLevel && pet.form < 9) {
+                        btnEvolve.classList.remove('hidden'); 
+                        if (data.evolutionStones > 0) {
+                            btnEvolve.disabled = false;
+                            btnEvolve.innerHTML = '<i class="fa-solid fa-bolt"></i> Tiến hóa';
+                            btnEvolve.className = "bg-gradient-to-b from-purple-500 to-purple-700 text-white px-8 py-3 rounded-2xl font-bold shadow-[0_5px_0_rgb(107,33,168)] active:shadow-none active:translate-y-1 transition-all animate-pulse";
+                        } else {
+                            btnEvolve.disabled = true;
+                            btnEvolve.innerHTML = '<i class="fa-solid fa-lock"></i> Thiếu đá';
+                            btnEvolve.className = "bg-gray-400 text-white px-8 py-3 rounded-2xl font-bold cursor-not-allowed";
+                        }
+                    } else {
+                        btnEvolve.classList.add('hidden'); 
+                    }
+
+                    // Hiển thị Model 3D
+                    const viewer = document.getElementById('pet-3d-model');
+                    if (viewer) {
+                        const targetSrc = PET_MODELS_10[pet.form] || PET_MODELS_10[0];
+                        if (viewer.src !== targetSrc) viewer.src = targetSrc;
+
+                        let baseScale = 0.8 + (pet.form * 0.1); 
+                        let growth = (pet.level % 10) * 0.03; 
+                        let finalScale = baseScale + growth;
+                        viewer.style.transform = `scale(${finalScale})`;
+                        
+                        if (pet.form === 0) viewer.animationName = "Idle";
+                        else viewer.animationName = "Running";
+                    }
+
+                    // Aura Effect
+                    const auraEl = document.getElementById('pet-aura');
+                    if(auraEl) {
+                        auraEl.className = 'transition-all duration-1000';
+                        if (pet.level >= 30) auraEl.classList.add('aura-basic');
+                        if (pet.level >= 60) auraEl.classList.add('aura-fire');
+                        if (pet.level >= 90) auraEl.classList.add('aura-god');
+                    }
+
+                    // Kích hoạt đào mỏ
+                    initMiningSystem(data.lastMiningTime, pet.level);
+                }
+            }, (error) => console.log("UserData Error: " + error.message));
+        }
+
+        // --- PET ACTIONS ---
+        window.handleFeedPet = async () => {
+            try {
+                const userRef = doc(db, "users", currentUser.uid);
+                const snap = await getDoc(userRef);
+                const data = snap.data();
+                const pet = data.pet || { level: 1, currentXp: 0, form: 0 };
+                
+                if (!data.petFood || data.petFood <= 0) return showToast("Hết thức ăn rồi! Hãy in thêm tài liệu.", "error");
+
+                let newFood = data.petFood - 1;
+                let newXp = pet.currentXp + 1;
+                let newLevel = pet.level;
+                let xpNeeded = Math.max(10, newLevel * 10);
+
+                const viewer = document.getElementById('pet-3d-model');
+                if (viewer) {
+                    viewer.style.transform = "scale(1.2)";
+                    setTimeout(() => viewer.style.transform = "scale(1)", 200);
+                }
+
+                if (newXp >= xpNeeded) {
+                    newXp = 0;
+                    newLevel++;
+                    showToast(`🎉 Pet lên cấp ${newLevel}!`);
+                    if (newLevel === 10 && pet.form < 1) pet.form = 1;
+                    if (newLevel === 30 && pet.form < 2) pet.form = 2;
+                    if (newLevel === 60 && pet.form < 3) pet.form = 3;
+                    if (newLevel === 90 && pet.form < 4) pet.form = 4;
+                }
+
+                await updateDoc(userRef, {
+                    petFood: newFood,
+                    pet: { ...pet, level: newLevel, currentXp: newXp, form: pet.form }
+                });
+            } catch (e) { showToast(e.message, 'error'); }
+        };
+
+        window.handleEvolvePet = async () => {
+            try {
+                const userRef = doc(db, "users", currentUser.uid);
+                const snap = await getDoc(userRef);
+                const data = snap.data();
+                const stones = data.evolutionStones || 0;
+                const pet = data.pet;
+                if (stones < 1) return showToast("Thiếu đá tiến hóa!", "error");
+                let newForm = pet.form + 1;
+                await updateDoc(userRef, { evolutionStones: stones - 1, "pet.form": newForm });
+                showToast("✨ TIẾN HÓA THÀNH CÔNG! ✨");
+            } catch(e) { showToast(e.message, 'error'); }
+        };
+
+        // --- MINING SYSTEM ---
+      // --- MINING SYSTEM ---
+        function calculateMiningStats(level) {
+            // --- CẤU HÌNH TỈ LỆ SIÊU THẤP (HARDCORE) ---
+            // Mục tiêu: Tại Level 10, tổng tỉ lệ ra mã (Voucher) = 0.015%
+            
+            // 1. Tỉ lệ Rỗng (Không được gì):
+            // Bắt đầu 90%, mỗi cấp giảm 0.2%. Level 10 vẫn còn 88% xịt.
+            let emptyChance = Math.max(50, 90 - (level * 0.2)); 
+
+            // 2. Tính toán tỉ lệ Voucher (Mã):
+            // Level 10: 10 * 0.0001 = 0.001%
+            let legendChance = (level * 0.0001); 
+            
+            // Level 10: 10 * 0.0004 = 0.004%
+            let rareChance = (level * 0.0004);
+            
+            // Level 10: 10 * 0.001 = 0.01%
+            let commonChance = (level * 0.001); 
+
+            // => Tổng voucher tại Lv10 = 0.001 + 0.004 + 0.01 = 0.015% (Đúng yêu cầu)
+
+            // 3. Phần còn lại là Tài nguyên (Exp/Food/Points)
+            let resourceChance = 100 - (emptyChance + legendChance + rareChance + commonChance);
+
+            // Logic an toàn: Nếu tổng vượt quá 100 (khó xảy ra với công thức này nhưng cứ để chắc chắn)
+            if (resourceChance < 0) {
+                let diff = Math.abs(resourceChance);
+                emptyChance -= diff;
+                resourceChance = 0;
+            }
+
+            return { emptyChance, resourceChance, commonChance, rareChance, legendChance };
+        }
+
+        window.showDropRate = () => {
+            const lvlText = document.getElementById('pet-level-display').innerText.replace('Level ', '');
+            const level = parseInt(lvlText) || 1;
+            const stats = calculateMiningStats(level);
+            document.getElementById('rate-current-lvl').innerText = level;
+            document.getElementById('rate-empty').innerText = stats.emptyChance.toFixed(2) + '%';
+            document.getElementById('rate-resource').innerText = stats.resourceChance.toFixed(2) + '%';
+            document.getElementById('rate-common').innerText = stats.commonChance.toFixed(2) + '%';
+            document.getElementById('rate-rare').innerText = stats.rareChance.toFixed(2) + '%';
+            document.getElementById('rate-legend').innerText = stats.legendChance.toFixed(2) + '%';
+            document.getElementById('rate-modal').classList.remove('hidden');
+        }
+
+        // --- 2. HÀM KHỞI TẠO ĐÀO MỎ (FIXED) ---
+       // --- LOGIC ĐÀO MỎ NÂNG CẤP (VÔ TẬN & TỪNG LƯỢT) ---
+
+// 1. Khởi tạo & Đếm ngược
+// --- LOGIC ĐÀO MỎ NÂNG CẤP (VÔ TẬN & 1 LƯỢT/LẦN & AUTO VOUCHER) ---
+
+// 1. Khởi tạo hệ thống đào (Không giới hạn)
+function initMiningSystem(lastMiningTime, petLevel) {
+    if (miningInterval) clearInterval(miningInterval);
+
+    let anchorDate;
+    if (lastMiningTime && lastMiningTime.toDate) {
+        anchorDate = lastMiningTime.toDate();
+    } else if (lastMiningTime) {
+        anchorDate = new Date(lastMiningTime);
+    } else {
+        return; 
+    }
+
+    // Tải lịch sử ngay khi mở
+    loadMiningHistory();
+
+    const updateMiningUI = () => {
+        const now = new Date();
+        const diffMs = now - anchorDate;
+       const cycleMs = 30 * 60 * 1000; // 30 phút
+
+        // FIX: Bỏ Math.min -> Không giới hạn số lượng tích lũy
+        const pendingSlots = Math.floor(diffMs / cycleMs);
+        
+        // Tính thời gian còn lại cho lượt tiếp theo
+        const nextClaimMs = cycleMs - (diffMs % cycleMs);
+        
+       const hours = Math.floor(nextClaimMs / (1000 * 60 * 60));
+        const minutes = Math.floor((nextClaimMs % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((nextClaimMs % (1000 * 60)) / 1000);
+        const hStr = hours < 10 ? '0' + hours : hours;
+        const mStr = minutes < 10 ? '0' + minutes : minutes;
+        const sStr = seconds < 10 ? '0' + seconds : seconds;
+        // Update DOM
+        const countEl = document.getElementById('pending-rewards-count');
+        const timerEl = document.getElementById('mining-countdown');
+        const btnClaim = document.getElementById('btn-claim-mining');
+        const statusEl = document.getElementById('mining-status');
+
+        if (countEl) countEl.innerText = pendingSlots;
+
+        if (timerEl) {
+             timerEl.innerText = `${mStr}:${sStr}`;
+        }
+
+        const circle = document.getElementById('mining-progress-ring');
+        if(circle) {
+            const radius = circle.r.baseVal.value;
+            const circumference = radius * 2 * Math.PI;
+            const offset = circumference - ((cycleMs - nextClaimMs) / cycleMs) * circumference;
+            circle.style.strokeDashoffset = offset;
+        }
+
+        if(btnClaim && statusEl) {
+            if (pendingSlots > 0) {
+                btnClaim.disabled = false;
+                btnClaim.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnClaim.classList.add('animate-pulse');
+                
+                statusEl.innerText = "Sẵn sàng khai thác!";
+                statusEl.className = "text-xs font-bold text-yellow-400 bg-yellow-400/10 px-2 py-1 rounded animate-pulse";
+            } else {
+                btnClaim.disabled = true;
+                btnClaim.classList.add('opacity-50', 'cursor-not-allowed');
+                btnClaim.classList.remove('animate-pulse');
+                
+                statusEl.innerText = "Đang đào...";
+                statusEl.className = "text-xs font-bold text-green-400 bg-green-900/30 px-2 py-1 rounded";
+            }
+        }
+    };
+
+    updateMiningUI();
+    miningInterval = setInterval(updateMiningUI, 1000);
+}
+
+// 2. Hàm Đào 1 lượt (Tạo Voucher 1 lần dùng)
+// --- 1. CẬP NHẬT: XỬ LÝ ĐÀO 1 LƯỢT (Lưu mã Voucher riêng) ---
+window.handleClaimMiningOne = async () => {
+    const btn = document.getElementById('btn-claim-mining');
+    btn.style.transform = "scale(0.95)";
+    setTimeout(() => btn.style.transform = "scale(1)", 100);
+
+    try {
+        const userRef = doc(db, "users", currentUser.uid);
+        const userSnap = await getDoc(userRef);
+        const data = userSnap.data();
+        
+        const now = new Date();
+        const last = data.lastMiningTime ? data.lastMiningTime.toDate() : now;
+       const cycleMs = 30 * 60 * 1000;
+        const diffMs = now - last;
+        const pendingSlots = Math.floor(diffMs / cycleMs);
+
+        if (pendingSlots <= 0) {
+            showToast("Chưa đủ thời gian để đào!", "error");
+            return;
+        }
+
+        // --- TÍNH TOÁN QUÀ ---
+        const petLevel = data.pet?.level || 1;
+        const stats = calculateMiningStats(petLevel);
+        const roll = Math.random() * 100;
+        
+        let reward = null; 
+        let currentSum = 0;
+
+        // Logic tỉ lệ rơi đồ
+        currentSum += stats.emptyChance;
+        if (roll < currentSum) {
+            reward = { type: 'empty', name: 'Đất đá vụn', class: 'text-slate-500' };
+        } else {
+            currentSum += stats.resourceChance;
+            if (roll < currentSum) {
+                if (Math.random() > 0.5) {
+                    const val = Math.floor(Math.random() * 5) + 1;
+                    reward = { type: 'points', value: val, name: `+${val} Điểm`, class: 'text-yellow-400' };
+                } else {
+                    const val = Math.floor(Math.random() * 5) + 1;
+                    reward = { type: 'exp', value: val, name: `+${val} EXP Pet`, class: 'text-green-400' };
+                }
+            } else {
+                currentSum += stats.commonChance;
+                if (roll < currentSum) {
+                    const val = Math.floor(Math.random() * 10) + 1; 
+                    reward = { type: 'voucher', subType: 'common', value: val, name: `Voucher ${val}%`, class: 'text-blue-400' };
+                } else {
+                    currentSum += stats.rareChance;
+                    if (roll < currentSum) {
+                        const val = Math.floor(Math.random() * 40) + 11; 
+                        reward = { type: 'voucher', subType: 'rare', value: val, name: `Voucher Hiếm ${val}%`, class: 'text-purple-400 font-bold' };
+                    } else {
+                        const val = Math.floor(Math.random() * 50) + 51; 
+                        reward = { type: 'voucher', subType: 'legend', value: val, name: `VOUCHER VIP ${val}%`, class: 'text-red-500 font-bold animate-pulse' };
+                    }
+                }
+            }
+        }
+
+        // --- CẬP NHẬT DATABASE ---
+        const batch = writeBatch(db);
+        const newTime = new Date(last.getTime() + cycleMs); 
+        const updates = { lastMiningTime: newTime };
+        
+        if (reward.type === 'points') {
+            updates.points = increment(reward.value);
+            updates.weekScore = increment(reward.value);
+            updates.monthScore = increment(reward.value);
+        }
+        if (reward.type === 'exp') {
+            updates["pet.currentXp"] = increment(reward.value);
+        }
+        batch.update(userRef, updates);
+
+        // Xử lý Voucher
+        let earnedCode = null;
+        if (reward.type === 'voucher') {
+            // Tạo mã
+            earnedCode = `MINE${Date.now().toString().slice(-6)}${Math.floor(Math.random()*100)}`;
+            const vRef = doc(collection(db, "vouchers"));
+            batch.set(vRef, {
+                code: earnedCode,
+                type: 'percent',
+                value: reward.value,
+                quantity: 1,
+                ownerId: currentUser.uid,
+                createdAt: serverTimestamp(),
+                source: 'mining'
+            });
+        }
+
+        // 3. Ghi Lịch sử (CÓ LƯU MÃ CODE RIÊNG)
+        const logRef = doc(collection(db, "users", currentUser.uid, "mining_logs"));
+        const logData = {
+            name: reward.name,
+            type: reward.type,
+            value: reward.value || 0,
+            class: reward.class,
+            createdAt: serverTimestamp()
+        };
+        // Nếu có mã thì lưu thêm trường code vào lịch sử
+        if (earnedCode) logData.code = earnedCode;
+        
+        batch.set(logRef, logData);
+
+        await batch.commit();
+
+        initMiningSystem(newTime, petLevel);
+
+        if (reward.type === 'empty') {
+            showToast("Chỉ đào được đất đá...", "info");
+        } else {
+            showToast(`Tuyệt vời! Bạn nhận được: ${reward.name}`);
+        }
+
+    } catch (err) {
+        console.error(err);
+        showToast("Lỗi đào: " + err.message, "error");
+    }
+};
+
+// --- 2. CẬP NHẬT: TẢI LỊCH SỬ (Hiển thị mã code để copy) ---
+let historyUnsub = null;
+window.loadMiningHistory = () => {
+    if (historyUnsub) historyUnsub(); 
+    if (!currentUser) return;
+
+    const q = query(
+        collection(db, "users", currentUser.uid, "mining_logs"),
+        orderBy("createdAt", "desc"),
+        limit(20)
+    );
+
+    historyUnsub = onSnapshot(q, (snap) => {
+        const listEl = document.getElementById('mining-history-list');
+        if (!listEl) return;
+        
+        listEl.innerHTML = "";
+        
+        if (snap.empty) {
+            listEl.innerHTML = '<div class="text-center text-slate-500 py-4 italic">Chưa có lịch sử.</div>';
+            return;
+        }
+
+        snap.forEach(d => {
+            const item = d.data();
+            const timeStr = item.createdAt ? new Date(item.createdAt.toDate()).toLocaleTimeString('vi-VN', {hour: '2-digit', minute:'2-digit'}) : 'Vừa xong';
+            
+            let icon = '<i class="fa-solid fa-cube"></i>';
+            if(item.type === 'points') icon = '<i class="fa-solid fa-star text-yellow-500"></i>';
+            if(item.type === 'exp') icon = '<i class="fa-solid fa-dragon text-green-500"></i>';
+            if(item.type === 'voucher') icon = '<i class="fa-solid fa-ticket text-pink-500"></i>';
+
+            // Logic hiển thị mã code nếu có
+            let codeHtml = '';
+            if (item.code) {
+                codeHtml = `
+                <div class="mt-1 bg-black/20 p-1.5 rounded text-[10px] font-mono flex justify-between items-center cursor-pointer hover:bg-black/30 transition border border-white/10" onclick="navigator.clipboard.writeText('${item.code}'); showToast('Đã copy mã')">
+                    <span class="text-yellow-300 font-bold tracking-wider">${item.code}</span>
+                    <i class="fa-regular fa-copy text-white/50"></i>
+                </div>`;
+            }
+
+            listEl.innerHTML += `
+                <div class="bg-slate-800/50 p-2 rounded border border-slate-700/50 fade-in mb-2">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-500 font-mono text-[10px] w-10">${timeStr}</span>
+                            <span class="${item.class} font-bold flex items-center gap-1 text-[11px]">${icon} ${item.name}</span>
+                        </div>
+                    </div>
+                    ${codeHtml}
+                </div>
+            `;
+        });
+    });
+};
+
+// 4. Hàm Xóa Lịch sử
+window.clearMiningHistory = async () => {
+    if(!confirm("Xóa toàn bộ lịch sử đào?")) return;
+    const q = query(collection(db, "users", currentUser.uid, "mining_logs"), limit(50));
+    const snap = await getDocs(q);
+    const batch = writeBatch(db);
+    snap.forEach(d => batch.delete(d.ref));
+    await batch.commit();
+    showToast("Đã xóa lịch sử.");
+};
+        // --- ADMIN FUNCTIONS ---
+        function initAdminUsers() {
+            onSnapshot(collection(db, "users"), (snapshot) => {
+                const list = document.getElementById('admin-users-list');
+                list.innerHTML = "";
+                if (snapshot.empty) { list.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400">Chưa có thành viên nào</td></tr>'; return; }
+                snapshot.forEach(docSnap => {
+                    const u = docSnap.data();
+                    const uid = docSnap.id;
+                    const displayName = u.displayName || "Chưa đặt tên";
+                    const email = u.email || "No Email";
+                    const photo = u.photoURL || "https://cdn-icons-png.flaticon.com/512/149/149071.png";
+                    list.innerHTML += `<tr class="border-b hover:bg-slate-50 transition"><td class="p-3"><div class="flex items-center gap-3"><img src="${photo}" class="w-8 h-8 rounded-full border border-slate-200 object-cover"><div><div class="font-bold text-slate-800 text-sm">${displayName}</div><div class="text-xs text-slate-500 font-mono">${email}</div></div></div></td><td class="p-3 text-center"><span class="font-bold text-brand-600 bg-brand-50 px-2 py-1 rounded text-xs">${u.points || 0}</span></td><td class="p-3 text-center text-green-600 font-bold text-sm">${u.petFood || 0}</td><td class="p-3 text-center"><span class="font-bold text-purple-600 bg-purple-50 px-2 py-1 rounded text-xs"><i class="fa-solid fa-bolt mr-1"></i>${u.evolutionStones || 0}</span></td><td class="p-3 text-center"><span class="font-bold text-pink-600 bg-pink-50 px-2 py-1 rounded text-xs"><i class="fa-solid fa-rotate mr-1"></i>${u.spins || 0}</span></td><td class="p-3 text-right"><button onclick="openGiftModal('${uid}', '${email}')" class="bg-white border border-slate-200 text-slate-600 hover:text-brand-600 hover:border-brand-600 px-3 py-1.5 rounded-lg text-xs font-bold transition shadow-sm"><i class="fa-solid fa-pen-to-square"></i> Sửa</button></td></tr>`;
+                });
+            });
+        }
+        // 1. Cập nhật hàm mở Modal: Fetch dữ liệu user để điền sẵn danh hiệu hiện tại
+window.openGiftModal = async (uid, email) => {
+    document.getElementById('gift-uid').value = uid;
+    document.getElementById('gift-target-email').innerHTML = `Đang chỉnh sửa: <span class="font-bold text-white">${email}</span>`;
+    
+    // Reset form inputs
+    ['gift-points', 'gift-food', 'gift-stones', 'gift-spins', 'gift-pet-level', 'gift-pet-form', 'gift-title-text', 'gift-title-class', 'gift-title-days'].forEach(id => { 
+        document.getElementById(id).value = ''; 
+    });
+
+    // Fetch user data để hiển thị danh hiệu hiện tại (nếu có)
+    try {
+        const userDoc = await getDoc(doc(db, "users", uid));
+        if (userDoc.exists()) {
+            const u = userDoc.data();
+            if (u.specialTitle) {
+                document.getElementById('gift-title-text').value = u.specialTitle;
+                document.getElementById('gift-title-class').value = u.titleClass || '';
+                
+                // Tính số ngày còn lại
+                if (u.titleExpiredAt) {
+                    const now = new Date();
+                    const exp = u.titleExpiredAt.toDate();
+                    const diffTime = Math.ceil((exp - now) / (1000 * 60 * 60 * 24));
+                    if (diffTime > 0) document.getElementById('gift-title-days').value = diffTime;
+                }
+            }
+        }
+    } catch (e) { console.log("Load user details error", e); }
+
+    document.getElementById('gift-modal').classList.remove('hidden');
+};
+
+// 2. Cập nhật hàm Lưu: Xử lý logic lưu danh hiệu
+// --- SỬA: HÀM ADMIN TẶNG QUÀ (Đảm bảo số liệu chuẩn) ---
+// --- CẬP NHẬT: LOGIC TẶNG QUÀ / PHẠT ĐIỂM / XÓA DANH HIỆU ---
+window.handleAdminGift = async (e) => {
+    e.preventDefault();
+    const uid = document.getElementById('gift-uid').value;
+    
+    // Lấy giá trị số (có thể là số âm để trừ)
+    const points = parseInt(document.getElementById('gift-points').value) || 0;
+    const food = parseInt(document.getElementById('gift-food').value) || 0;
+    const stones = parseInt(document.getElementById('gift-stones').value) || 0;
+    const spins = parseInt(document.getElementById('gift-spins').value) || 0;
+    
+    const petLevel = document.getElementById('gift-pet-level').value;
+    const petForm = document.getElementById('gift-pet-form').value;
+
+    // Danh hiệu
+    const titleText = document.getElementById('gift-title-text').value.trim();
+    const titleClass = document.getElementById('gift-title-class').value;
+    const titleDays = parseInt(document.getElementById('gift-title-days').value) || 0;
+    const isRemoveTitle = document.getElementById('gift-remove-title').checked;
+
+    try {
+        const userRef = doc(db, "users", uid);
+        
+        const updates = { 
+            petFood: increment(food), 
+            evolutionStones: increment(stones), 
+            spins: increment(spins)
+        };
+
+        // --- SỬA LỖI: Đồng bộ điểm vào BXH ---
+        if (points !== 0) {
+            updates.points = increment(points);
+            updates.weekScore = increment(points);  // Cập nhật BXH Tuần
+            updates.monthScore = increment(points); // Cập nhật BXH Tháng
+        }
+        // --------------------------------------
+
+        if (petLevel !== '') updates["pet.level"] = parseInt(petLevel);
+        if (petForm !== '') updates["pet.form"] = parseInt(petForm);
+
+        // --- SỬA LỖI: Logic Xóa hoặc Cấp Danh Hiệu ---
+        if (isRemoveTitle) {
+            // Nếu chọn xóa -> Xóa trường dữ liệu khỏi DB
+            updates.specialTitle = deleteField();
+            updates.titleClass = deleteField();
+            updates.titleExpiredAt = deleteField();
+            sendNotification(uid, `⚠️ Admin đã thu hồi danh hiệu của bạn.`);
+        } else if (titleText && titleClass && titleDays > 0) {
+            // Nếu cấp mới
+            updates.specialTitle = titleText;
+            updates.titleClass = titleClass;
+            const expiredDate = new Date();
+            expiredDate.setDate(expiredDate.getDate() + titleDays);
+            updates.titleExpiredAt = expiredDate;
+            sendNotification(uid, `👑 Chúc mừng! Admin đã phong tặng danh hiệu [${titleText}]!`);
+        }
+        // ---------------------------------------------
+
+        await updateDoc(userRef, updates);
+        
+        // Gửi thông báo thay đổi tài nguyên
+        let msgParts = [];
+        if (points !== 0) msgParts.push(`${points > 0 ? '+' : ''}${points} Điểm`);
+        if (food !== 0) msgParts.push(`${food > 0 ? '+' : ''}${food} Thức ăn`);
+        if (spins !== 0) msgParts.push(`${spins > 0 ? '+' : ''}${spins} Lượt quay`);
+        if (stones !== 0) msgParts.push(`${stones > 0 ? '+' : ''}${stones} Đá`);
+        
+        if (msgParts.length > 0) {
+            sendNotification(uid, `Admin đã điều chỉnh: ${msgParts.join(', ')}`);
+        }
+
+        showToast(`Đã cập nhật thành công!`);
+        document.getElementById('gift-modal').classList.add('hidden');
+        
+        // Reset checkbox xóa
+        document.getElementById('gift-remove-title').checked = false;
+
+    } catch (err) {
+        console.error(err);
+        showToast("Lỗi: " + err.message, 'error');
+    }
+};
+        // --- CẬP NHẬT LOGIC RESET RANK ĐỂ TRAO DANH HIỆU (MỚI) ---
+        window.handleResetRank = async (type) => {
+            if (!confirm(`Bạn có chắc chắn muốn Reset Top ${type === 'week' ? 'TUẦN' : 'THÁNG'} không?\nTop 3 sẽ được trao danh hiệu!`)) return;
+
+            try {
+                const field = type === 'week' ? 'weekScore' : 'monthScore';
+                
+                // 1. Lấy Top 3 người chơi có điểm cao nhất hiện tại
+                const qTop = query(collection(db, "users"), orderBy(field, "desc"), limit(3));
+                const topSnap = await getDocs(qTop);
+                
+                const batch = writeBatch(db);
+                const now = new Date();
+                
+                // Tính thời gian hết hạn (Tuần: 7 ngày, Tháng: 30 ngày)
+                const daysToAdd = type === 'week' ? 7 : 30;
+                const expiredDate = new Date(now.getTime() + daysToAdd * 24 * 60 * 60 * 1000);
+
+                // Danh sách danh hiệu ngầu (Hán Việt)
+                const TITLES = [
+                    { name: "Thái Cổ Thần Vương", class: "rank-fire-1" }, // Top 1
+                    { name: "Hư Không Đại Đế", class: "rank-fire-2" },    // Top 2
+                    { name: "Thiên Sát Cô Tinh", class: "rank-fire-3" }   // Top 3
+                ];
+
+                // 2. Trao giải cho Top 3
+                topSnap.docs.forEach((docSnap, index) => {
+                    if (index < 3) { // Chỉ trao cho 3 người đầu
+                        const userRef = doc(db, "users", docSnap.id);
+                        // Ghi đè danh hiệu cũ (nếu có)
+                        batch.update(userRef, {
+                            specialTitle: TITLES[index].name,
+                            titleClass: TITLES[index].class,
+                            titleExpiredAt: expiredDate
+                        });
+                    }
+                });
+
+                // 3. Reset điểm của TẤT CẢ mọi người về 0
+                const qAll = query(collection(db, "users"));
+                const allSnap = await getDocs(qAll);
+                
+                allSnap.forEach(docSnap => {
+                    batch.update(docSnap.ref, { [field]: 0 });
+                });
+
+                await batch.commit();
+                showToast(`Đã trao danh hiệu & Reset Top ${type === 'week' ? 'Tuần' : 'Tháng'} thành công!`);
+                
+                loadLeaderboard(type);
+
+            } catch (err) {
+                showToast("Lỗi: " + err.message, 'error');
+                console.error(err);
+            }
+        };
+
+        // --- CẬP NHẬT LOAD LEADERBOARD CÓ DANH HIỆU ---
+        window.loadLeaderboard = async (type) => {
+            const container = document.getElementById('leaderboard-container');
+            container.innerHTML = '<div class="text-center py-4"><i class="fa-solid fa-spinner fa-spin"></i> Đang tải...</div>';
+            
+            try {
+                const field = type === 'week' ? 'weekScore' : 'monthScore';
+                const q = query(collection(db, "users"), orderBy(field, "desc"), limit(20));
+                const snap = await getDocs(q);
+                
+                container.innerHTML = "";
+                let rank = 1;
+                const now = new Date(); 
+
+                snap.forEach(doc => {
+                    const u = doc.data();
+                    const score = u[field] || 0;
+                    const name = u.displayName || "User";
+                    
+                    // XỬ LÝ DANH HIỆU TRONG BXH
+                    let userTitleHtml = "";
+                    if (u.specialTitle && u.titleExpiredAt) {
+                        const expiredAt = u.titleExpiredAt.toDate();
+                        if (now < expiredAt) {
+                            userTitleHtml = `<div class="${u.titleClass} text-[8px] inline-block ml-1 px-1 rounded transform scale-90">${u.specialTitle}</div>`;
+                        }
+                    }
+
+                    let bgClass = "bg-white", rankIcon = `<span class="font-bold text-slate-500">#${rank}</span>`;
+                    if (rank === 1) { bgClass = "bg-yellow-50 border-yellow-200"; rankIcon = "🥇"; }
+                    if (rank === 2) { bgClass = "bg-slate-100 border-slate-200"; rankIcon = "🥈"; }
+                    if (rank === 3) { bgClass = "bg-orange-50 border-orange-200"; rankIcon = "🥉"; }
+                    
+                    container.innerHTML += `
+                        <div class="flex items-center justify-between p-3 mb-2 rounded-lg border ${bgClass}">
+                            <div class="flex items-center gap-3">
+                                <div class="w-8 text-center text-lg">${rankIcon}</div>
+                                <div>
+                                    <div class="font-bold text-sm text-slate-700 flex items-center flex-wrap">
+                                        ${name} ${userTitleHtml}
+                                    </div>
+                                    <div class="text-[10px] text-slate-500">Lv.${u.pet?.level || 1}</div>
+                                </div>
+                            </div>
+                            <div class="font-bold text-brand-600 text-sm">${score} pts</div>
+                        </div>`;
+                    rank++;
+                });
+            } catch (e) {
+                container.innerHTML = `<div class="text-red-500 text-center text-sm">Lỗi: ${e.message}</div>`;
+            }
+        };
+
+        window.handleCreateOrder = async (e) => { e.preventDefault(); try { await addDoc(collection(db, "orders"), { userId: currentUser.uid, userEmail: currentUser.email, driveLink: document.getElementById('order-link').value, userNote: document.getElementById('order-note').value, adminNote: "", appliedCode: document.getElementById('order-voucher').value.trim().toUpperCase() || null, status: 'pending_quote', printPrice: 0, shipPrice: 0, discountAmount: 0, totalPrice: 0, createdAt: serverTimestamp() }); sendNotification('admin', `Có đơn hàng mới từ ${currentUser.displayName || currentUser.email}`); showToast("Đã gửi đơn!"); e.target.reset(); switchTab('user-orders'); } catch (error) { showToast(error.message, 'error'); } };
+        function initUserOrders(uid) { const q = query(collection(db, "orders"), where("userId", "==", uid), orderBy("createdAt", "desc")); onSnapshot(q, (snap) => { const div = document.getElementById('user-orders-list'); div.innerHTML = ""; snap.forEach(d => { const o = d.data(); const total = new Intl.NumberFormat('vi-VN', {style:'currency', currency:'VND'}).format(o.totalPrice || 0); let statusVi = 'Chờ báo giá', statusColor = 'bg-gray-100 text-gray-600'; if(o.status === 'pending_payment') { statusVi = 'Chờ TT'; statusColor = 'bg-yellow-100 text-yellow-700'; } else if(o.status === 'paid') { statusVi = 'Đã TT'; statusColor = 'bg-green-100 text-green-700'; } else if(o.status === 'printing') { statusVi = 'COD/In'; statusColor = 'bg-blue-100 text-blue-700'; } else if(o.status === 'delivered') { statusVi = 'Đã Giao'; statusColor = 'bg-purple-100 text-purple-700'; } div.innerHTML += `<div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200"><div class="flex justify-between items-center mb-1"><span class="font-bold text-slate-700 text-sm">#${d.id.slice(0,6)}</span><span class="text-[10px] font-bold px-2 py-1 rounded uppercase ${statusColor}">${statusVi}</span></div><div class="text-[10px] text-slate-400 mb-2 flex items-center gap-1"><i class="fa-regular fa-clock"></i> ${formatTime(o.createdAt)}</div><div class="text-xs text-slate-500 mb-3 space-y-1"><p class="truncate"><i class="fa-solid fa-link mr-1"></i> <a href="${o.driveLink}" target="_blank" class="text-blue-500 underline">Mở tài liệu</a></p><p class="truncate"><i class="fa-solid fa-note-sticky mr-1"></i> ${o.userNote || '---'}</p>${o.adminNote ? `<p class="text-brand-600 font-medium mt-1 border-t border-dashed pt-1"><i class="fa-solid fa-reply mr-1"></i> Shop: ${o.adminNote}</p>` : ''}</div><div class="flex justify-between items-center pt-3 border-t border-slate-100"><span class="font-bold text-brand-600 text-base">${total}</span>${o.status === 'pending_payment' ? `<button onclick="openPaymentModal('${d.id}', ${o.totalPrice})" class="bg-brand-600 text-white px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-brand-700 animate-pulse">Thanh toán</button>` : ''}</div></div>`; }); }); }
+        function initAdminOrders() { const q = query(collection(db, "orders"), orderBy("createdAt", "desc")); onSnapshot(q, (snap) => { const div = document.getElementById('admin-orders-list'); div.innerHTML = ""; snap.forEach(d => { const o = d.data(); const id = d.id; let statusBadge = `<span class="bg-gray-100 text-gray-600 px-2 py-1 rounded text-[10px]">Mới</span>`; if(o.status === 'pending_payment') statusBadge = `<span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-[10px] font-bold">Chờ TT</span>`; else if(o.status === 'paid') statusBadge = `<span class="bg-green-100 text-green-700 px-2 py-1 rounded text-[10px] font-bold">CK</span>`; else if(o.status === 'printing') statusBadge = `<span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-[10px] font-bold">COD/In</span>`; else if(o.status === 'delivered') statusBadge = `<span class="bg-purple-100 text-purple-700 px-2 py-1 rounded text-[10px] font-bold">Đã Giao</span>`; const voucherDisplay = o.appliedCode ? `<span class="text-[10px] bg-pink-100 text-pink-600 px-1 rounded ml-1">${o.appliedCode}</span>` : ''; const showDeliverBtn = (o.status === 'paid' || o.status === 'printing'); div.innerHTML += `<div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 text-xs relative"><div class="flex justify-between items-start mb-3"><div><div class="font-bold text-slate-800 text-sm truncate max-w-[150px]">${o.userEmail.split('@')[0]}</div><div class="text-[10px] text-slate-400">ID: ${id} ${voucherDisplay}</div></div><div class="text-right flex items-center gap-2">${statusBadge}<button onclick="handleDeleteOrder('${id}')" class="text-red-400 hover:text-red-600 p-1" title="Xóa đơn"><i class="fa-solid fa-trash"></i></button></div></div><div class="bg-slate-50 p-2 rounded mb-2 border border-slate-100 space-y-1"><div class="flex gap-1"><i class="fa-brands fa-google-drive text-slate-400"></i> <a href="${o.driveLink}" target="_blank" class="text-blue-600 underline truncate">File khách</a></div><div class="flex gap-1"><i class="fa-solid fa-comment text-slate-400"></i> <span class="italic truncate">${o.userNote}</span></div><div class="mt-1"><input type="text" id="note-${id}" value="${o.adminNote || ''}" class="w-full p-1 border border-dashed border-brand-300 rounded text-[11px] bg-brand-50 focus:bg-white transition" placeholder="Trả lời khách..."></div></div><div class="grid grid-cols-3 gap-2 items-end"><div><label class="block text-[10px] text-slate-400">In</label><input type="number" id="p-${id}" value="${o.printPrice}" class="w-full p-1 border rounded bg-white"></div><div><label class="block text-[10px] text-slate-400">Ship</label><input type="number" id="s-${id}" value="${o.shipPrice}" class="w-full p-1 border rounded bg-white"></div><div class="flex gap-1"><button onclick="adminUpdateQuote('${id}', '${o.appliedCode}')" class="flex-1 h-[26px] bg-brand-600 text-white rounded font-bold hover:bg-brand-700" title="Cập nhật giá & Ghi chú"><i class="fa-solid fa-check"></i></button>${showDeliverBtn ? `<button onclick="adminMarkDelivered('${id}', '${o.userId}')" class="flex-1 h-[26px] bg-purple-600 text-white rounded font-bold hover:bg-purple-700" title="Báo đã giao & Cộng điểm"><i class="fa-solid fa-truck"></i></button>` : ''}</div></div></div>`; }); }); }
+        window.adminUpdateQuote = async (id, codeString) => { try { const p = Number(document.getElementById(`p-${id}`).value) || 0; const s = Number(document.getElementById(`s-${id}`).value) || 0; const adminNote = document.getElementById(`note-${id}`).value; let disc = 0; let voucherIdToUpdate = null; let currentQty = 0; if (codeString && codeString !== 'null' && codeString.trim() !== '') { const q = query(collection(db, "vouchers"), where("code", "==", codeString)); const vSnap = await getDocs(q); if (!vSnap.empty) { const vDoc = vSnap.docs[0]; const v = vDoc.data(); if (v.quantity > 0) { voucherIdToUpdate = vDoc.id; currentQty = v.quantity; if (v.type === 'percent') disc = p * (v.value / 100); else if (v.type === 'fixed') disc = v.value; else if (v.type === 'freeship') disc = s; } else { showToast(`Mã ${codeString} đã hết lượt!`, 'error'); } } } const finalPrice = Math.max(0, p + s - disc); const orderDoc = await getDoc(doc(db, "orders", id));
+        const targetUserId = orderDoc.data().userId; const batch = writeBatch(db); const orderRef = doc(db, "orders", id); batch.update(orderRef, { printPrice: p, shipPrice: s, discountAmount: disc, totalPrice: finalPrice, adminNote: adminNote, status: 'pending_payment', updatedAt: serverTimestamp() }); if (voucherIdToUpdate) { batch.update(doc(db, "vouchers", voucherIdToUpdate), { quantity: currentQty - 1 }); } await batch.commit(); sendNotification(targetUserId, `Đơn #${id.slice(0,6)} đã được báo giá. Vào thanh toán ngay!`); showToast(`Đã báo giá`); } catch (error) { showToast("Lỗi: " + error.message, "error"); } };
+        window.adminMarkDelivered = async (id, userId) => { const pages = prompt("Nhập số lượng tờ (trang) in để cộng điểm Hội viên & Thức ăn cho khách:", "1"); if (pages === null) return; const pointsToAdd = parseInt(pages) || 0; if(!confirm(`Xác nhận Giao Thành công & Cộng ${pointsToAdd} điểm cho khách?`)) return; try { const batch = writeBatch(db); batch.update(doc(db, "orders", id), { status: 'delivered', updatedAt: serverTimestamp() }); if (pointsToAdd > 0) { const userRef = doc(db, "users", userId); batch.set(userRef, { points: increment(pointsToAdd), weekScore: increment(pointsToAdd), monthScore: increment(pointsToAdd), petFood: increment(pointsToAdd), email: "user_updated_by_admin" }, { merge: true }); } await batch.commit(); sendNotification(userId, `Đơn #${id.slice(0,6)} đã hoàn thành! Bạn nhận được ${pointsToAdd} điểm & thức ăn.`); showToast("Đã giao hàng & Cộng điểm thành công!"); } catch (e) { console.error(e); showToast("Lỗi: " + e.message, 'error'); } };
+        window.handleDeleteOrder = async (id) => { if(!confirm("Xóa đơn hàng?")) return; try { await deleteDoc(doc(db, "orders", id)); showToast("Đã xóa"); } catch(e) { showToast("Lỗi: " + e.message, 'error'); } };
+        
+        let currentPaymentOrderId = null, paymentMethod = 'transfer'; const BANK_INFO = { bin: "970436", accountNo: "1047262114", accountName: "TRAN NGUYEN PHU VINH" };
+        window.openPaymentModal = (id, amt) => { currentPaymentOrderId = id; const content = `PS${id.slice(0,6)}`; const url = `https://img.vietqr.io/image/${BANK_INFO.bin}-${BANK_INFO.accountNo}-compact.png?amount=${amt}&addInfo=${content}&accountName=${encodeURIComponent(BANK_INFO.accountName)}`; document.getElementById('qr-image').src = url; document.getElementById('qr-amount').innerText = new Intl.NumberFormat('vi-VN',{style:'currency',currency:'VND'}).format(amt); document.getElementById('qr-content').innerText = content; document.getElementById('payment-modal').classList.remove('hidden'); }
+        window.closePaymentModal = () => document.getElementById('payment-modal').classList.add('hidden');
+        window.setPaymentMethod = (m) => { paymentMethod = m; document.getElementById('pay-content-transfer').classList.toggle('hidden', m !== 'transfer'); document.getElementById('pay-content-cod').classList.toggle('hidden', m !== 'cod'); document.getElementById('btn-pay-transfer').classList.toggle('text-brand-600', m === 'transfer'); document.getElementById('btn-pay-cod').classList.toggle('text-brand-600', m === 'cod'); }
+        window.confirmPayment = async () => { if(currentPaymentOrderId) await updateDoc(doc(db,"orders",currentPaymentOrderId), { status: paymentMethod==='cod'?'printing':'paid', paymentMethod }); closePaymentModal(); showToast("Đã xác nhận!"); }
+
+        window.toggleChat = () => { document.getElementById('chat-box').classList.toggle('hidden'); if(!document.getElementById('chat-box').classList.contains('hidden')) setTimeout(() => document.getElementById('chat-input').focus(), 100); }
+        function initUserChat(uid) { const q = query(collection(db, "chats", uid, "messages"), orderBy("createdAt", "asc")); onSnapshot(q, (snapshot) => { const div = document.getElementById('chat-messages'); div.innerHTML = '<div class="bg-blue-100 text-blue-800 p-2 rounded-lg rounded-tl-none self-start max-w-[85%] text-xs">Shop chào bạn! Cần giúp gì không ạ?</div>'; snapshot.forEach(d => { const m = d.data(); const cls = m.sender === 'user' ? "bg-brand-600 text-white self-end rounded-tr-none" : "bg-white border border-slate-200 text-slate-800 self-start rounded-tl-none"; div.innerHTML += `<div class="${cls} p-2 rounded-lg max-w-[85%] break-words text-xs shadow-sm">${m.text}</div>`; }); div.scrollTop = div.scrollHeight; }); }
+        window.sendUserChat = async (e) => { e.preventDefault(); const inp = document.getElementById('chat-input'); const text = inp.value.trim(); if(!text) return; const batch = writeBatch(db); batch.set(doc(collection(db, "chats", currentUser.uid, "messages")), { text, sender: 'user', createdAt: serverTimestamp() }); batch.set(doc(db, "chats", currentUser.uid), { userEmail: currentUser.email, lastMessage: text, lastMessageTime: serverTimestamp(), userId: currentUser.uid }, { merge: true }); await batch.commit(); inp.value = ""; };
+        function initAdminChatList() { const q = query(collection(db, "chats"), orderBy("lastMessageTime", "desc")); onSnapshot(q, (snapshot) => { const list = document.getElementById('admin-chat-list'); list.innerHTML = ""; snapshot.forEach(docSnap => { const data = docSnap.data(); const isActive = activeChatUserId === docSnap.id; const bgClass = isActive ? "bg-brand-50 border-l-4 border-brand-600" : "hover:bg-slate-50 border-l-4 border-transparent"; list.innerHTML += `<div onclick="openAdminChat('${docSnap.id}', '${data.userEmail}')" class="p-3 border-b cursor-pointer transition ${bgClass}"><div class="flex justify-between items-center"><span class="font-bold text-xs text-slate-800 truncate w-24">${data.userEmail.split('@')[0]}</span><span class="text-[10px] text-slate-400">${formatTime(data.lastMessageTime)}</span></div><div class="text-[11px] text-slate-500 truncate mt-1">${data.lastMessage || '...'}</div></div>`; }); }); }
+        window.openAdminChat = (userId, userEmail) => { activeChatUserId = userId; document.getElementById('admin-chat-header').innerText = `Chat: ${userEmail.split('@')[0]}`; document.getElementById('admin-chat-form').classList.remove('hidden'); if (adminChatUnsub) adminChatUnsub(); const q = query(collection(db, "chats", userId, "messages"), orderBy("createdAt", "asc")); adminChatUnsub = onSnapshot(q, (snap) => { const div = document.getElementById('admin-chat-messages'); div.innerHTML = ""; snap.forEach(d => { const m = d.data(); const cls = m.sender !== 'user' ? "bg-brand-600 text-white self-end rounded-tr-none" : "bg-white border border-slate-200 text-slate-800 self-start rounded-tl-none"; div.innerHTML += `<div class="${cls} p-2 rounded-lg max-w-[85%] text-xs break-words shadow-sm">${m.text}</div>`; }); div.scrollTop = div.scrollHeight; }); };
+        window.sendAdminChat = async (e) => { e.preventDefault(); if (!activeChatUserId) return; const inp = document.getElementById('admin-chat-input'); const text = inp.value.trim(); if (!text) return; const batch = writeBatch(db); batch.set(doc(collection(db, "chats", activeChatUserId, "messages")), { text, sender: 'admin', createdAt: serverTimestamp() }); batch.update(doc(db, "chats", activeChatUserId), { lastMessage: `Admin: ${text}`, lastMessageTime: serverTimestamp() }); await batch.commit(); inp.value = ""; };
+
+        function initAdminVouchers() { onSnapshot(collection(db, "vouchers"), (snap) => { const list = document.getElementById('voucher-list'); list.innerHTML = snap.empty ? '<tr><td colspan="5" class="p-4 text-center text-slate-400">Chưa có mã nào</td></tr>' : snap.docs.map(d => { const v = d.data(); return `<tr class="border-b hover:bg-slate-50"><td class="p-3 font-bold text-brand-600">${v.code}</td><td class="p-3">${v.type === 'percent' ? 'Giảm %' : (v.type === 'freeship' ? 'Free Ship' : 'Trừ tiền')}</td><td class="p-3 font-mono">${v.value.toLocaleString()}</td><td class="p-3 font-bold ${v.quantity <= 0 ? 'text-red-500' : 'text-green-600'}">${v.quantity}</td><td class="p-3 text-right"><button onclick="handleDeleteVoucher('${d.id}')" class="text-red-500 hover:bg-red-50 p-2 rounded transition"><i class="fa-solid fa-trash"></i></button></td></tr>`; }).join(''); }); }
+        window.handleCreateVoucher = async (e) => { e.preventDefault(); await addDoc(collection(db,"vouchers"),{ code: document.getElementById('v-code').value.toUpperCase(), type: document.getElementById('v-type').value, value: Number(document.getElementById('v-value').value), quantity: Number(document.getElementById('v-qty').value) }); showToast("Tạo mã OK"); e.target.reset(); }
+        window.handleDeleteVoucher = async (id) => { if (!confirm("Xóa voucher?")) return; try { await deleteDoc(doc(db, "vouchers", id)); showToast("Đã xóa"); } catch (e) { showToast("Lỗi: " + e.message, "error"); } };
+       // --- 1. ADMIN: KHỞI TẠO DANH SÁCH GACHA ---
+function initAdminGacha() {
+    onSnapshot(doc(db, "config", "gacha"), (docSnap) => {
+        const container = document.getElementById('gacha-config-container');
+        container.innerHTML = "";
+        
+        // Dữ liệu mẫu nếu chưa có config
+        let items = docSnap.exists() ? docSnap.data().items || [] : [
+            { name: "Chúc may mắn", type: "empty", value: 0, percent: 50 },
+            { name: "10 Điểm", type: "point", value: 10, percent: 20 },
+            { name: "Voucher 10%", type: "voucher", value: 10, percent: 30 }
+        ];
+
+        items.forEach((item, index) => {
+            renderGachaRow(container, index, item);
+        });
+    });
+}
+
+// Hàm hỗ trợ vẽ dòng (Render Row)
+function renderGachaRow(container, index, item = {}) {
+    const div = document.createElement('div');
+    div.className = "grid grid-cols-12 gap-2 items-center gacha-row bg-slate-50 p-2 rounded border border-slate-100 fade-in";
+    
+    // Select options logic
+    const selVoucher = item.type === 'voucher' ? 'selected' : '';
+    const selPoint = item.type === 'point' ? 'selected' : '';
+    const selExp = item.type === 'exp' ? 'selected' : '';
+    const selStone = item.type === 'stone' ? 'selected' : '';
+    const selEmpty = item.type === 'empty' ? 'selected' : '';
+
+    div.innerHTML = `
+        <span class="col-span-1 text-slate-400 font-bold text-xs text-center">${index + 1}</span>
+        <input type="text" class="col-span-3 g-name p-2 border rounded text-sm focus:ring-1 focus:ring-brand-500" placeholder="Tên (VD: 10 Điểm)" value="${item.name || ''}">
+        <select class="col-span-3 g-type p-2 border rounded text-sm focus:ring-1 focus:ring-brand-500">
+            <option value="voucher" ${selVoucher}>Voucher (%)</option>
+            <option value="point" ${selPoint}>Điểm Hội Viên</option>
+            <option value="exp" ${selExp}>EXP Pet</option>
+            <option value="stone" ${selStone}>Đá Tiến Hóa</option>
+            <option value="empty" ${selEmpty}>Chúc may mắn (Rỗng)</option>
+        </select>
+        <input type="number" class="col-span-2 g-value p-2 border rounded text-sm font-mono text-center" placeholder="Giá trị" value="${item.value || 0}">
+        <input type="number" class="col-span-2 g-percent p-2 border rounded text-sm font-bold text-center text-brand-600" placeholder="%" value="${item.percent || 0}">
+        <button onclick="this.parentElement.remove()" class="col-span-1 text-red-500 hover:bg-red-50 p-2 rounded text-center transition"><i class="fa-solid fa-trash"></i></button>
+    `;
+    container.appendChild(div);
+}
+
+// --- 2. ADMIN: THÊM DÒNG MỚI ---
+window.addGachaItemRow = () => {
+    const container = document.getElementById('gacha-config-container');
+    const index = container.children.length;
+    renderGachaRow(container, index);
+};
+
+// --- 3. ADMIN: LƯU CẤU HÌNH ---
+window.saveGachaSettings = async () => {
+    const rows = document.querySelectorAll('.gacha-row');
+    const items = [];
+    let totalPercent = 0;
+
+    rows.forEach(row => {
+        const name = row.querySelector('.g-name').value.trim();
+        const type = row.querySelector('.g-type').value;
+        const value = Number(row.querySelector('.g-value').value) || 0;
+        const percent = Number(row.querySelector('.g-percent').value) || 0;
+
+        if (name) {
+            items.push({ name, type, value, percent });
+            totalPercent += percent;
+        }
+    });
+
+    if (Math.abs(totalPercent - 100) > 0.1) { // Cho phép sai số nhỏ do số thực
+        return showToast(`Tổng tỉ lệ là ${totalPercent}%. Phải bằng 100%.`, 'error');
+    }
+
+    try {
+        await setDoc(doc(db, "config", "gacha"), { items });
+        showToast("Đã lưu cấu hình Gacha thành công!");
+    } catch (e) {
+        showToast("Lỗi lưu: " + e.message, 'error');
+    }
+};
+
+// --- 4. USER: QUAY GACHA (LOGIC MỚI) ---
+// --- SỬA: LOGIC QUAY GACHA (Ưu tiên trừ lượt thêm trước) ---
+window.handleSpinGacha = async () => {
+    const btn = document.getElementById('btn-spin');
+    const res = document.getElementById('gacha-result');
+    const wheel = document.getElementById('gacha-wheel');
+    
+    btn.disabled = true;
+    res.innerText = "Đang kiểm tra lượt quay...";
+
+    try {
+        const userRef = doc(db, "users", currentUser.uid);
+        const userSnap = await getDoc(userRef);
+        
+        if (!userSnap.exists()) {
+            throw new Error("Không tìm thấy dữ liệu người dùng.");
+        }
+
+        const userData = userSnap.data();
+        const todayStr = new Date().toLocaleDateString("vi-VN");
+
+        // 1. Kiểm tra số lượt quay thêm (Spins tích lũy)
+        // Lưu ý: userData.spins có thể undefined nếu chưa từng được tặng
+        let extraSpins = userData.spins || 0; 
+
+        // 2. Kiểm tra lượt Free hàng ngày
+        let isFreeSpinUsed = (userData.lastGachaDate === todayStr);
+
+        let useExtraSpin = false;
+
+        // LOGIC QUYẾT ĐỊNH:
+        // Nếu còn lượt Extra -> Dùng Extra
+        // Nếu hết Extra -> Kiểm tra lượt Free
+        // Nếu hết cả 2 -> Chặn
+
+        if (extraSpins > 0) {
+            useExtraSpin = true;
+            res.innerHTML = `<span class="text-blue-500 font-bold">Dùng lượt quay thêm (Còn: ${extraSpins})</span>`;
+        } else if (!isFreeSpinUsed) {
+            useExtraSpin = false;
+            res.innerHTML = `<span class="text-green-500 font-bold">Dùng lượt miễn phí hàng ngày</span>`;
+        } else {
+            res.innerHTML = `<span class="text-red-500"><i class="fa-solid fa-clock"></i> Hết lượt hôm nay!<br>Hãy xin Admin hoặc đổi điểm.</span>`;
+            btn.disabled = false;
+            return;
+        }
+
+        // --- Lấy cấu hình Gacha ---
+        const configSnap = await getDoc(doc(db, "config", "gacha"));
+        const items = configSnap.exists() ? configSnap.data().items : [{ name: "Lỗi cấu hình", type: "empty", percent: 100 }];
+
+        // --- Tính toán kết quả ---
+        let random = Math.random() * 100;
+        let selectedItem = items[items.length - 1];
+        let currentSum = 0;
+        for (let item of items) {
+            currentSum += item.percent;
+            if (random <= currentSum) {
+                selectedItem = item;
+                break;
+            }
+        }
+
+        // --- Hiệu ứng quay ---
+        // res.innerText = "Đang quay..."; // (Bỏ dòng này để giữ lại thông báo đang dùng lượt gì ở trên)
+        wheel.style.transition = "none";
+        wheel.style.transform = "rotate(0deg)";
+        wheel.offsetHeight; // Force reflow
+
+        setTimeout(() => {
+            wheel.style.transition = "transform 4s cubic-bezier(0.25, 0.1, 0.25, 1)";
+            const deg = 1800 + Math.floor(Math.random() * 360);
+            wheel.style.transform = `rotate(${deg}deg)`;
+        }, 50);
+
+        // --- Xử lý sau khi quay ---
+        setTimeout(async () => {
+            const batch = writeBatch(db);
+            const updates = {};
+
+            // TRỪ LƯỢT QUAY (QUAN TRỌNG)
+            if (useExtraSpin) {
+                // Nếu dùng lượt thêm -> Trừ 1
+                updates.spins = increment(-1);
+            } else {
+                // Nếu dùng lượt Free -> Đánh dấu ngày hôm nay
+                updates.lastGachaDate = todayStr;
+            }
+
+            // Cộng phần thưởng
+            let resultHtml = "";
+            let rewardMsg = "";
+
+            if (selectedItem.type === 'point') {
+                updates.points = increment(selectedItem.value);
+                updates.weekScore = increment(selectedItem.value);
+                updates.monthScore = increment(selectedItem.value);
+                resultHtml = `<div class="text-yellow-500 font-bold text-xl animate-bounce"><i class="fa-solid fa-star"></i> +${selectedItem.value} Điểm</div>`;
+                rewardMsg = `Nhận ${selectedItem.value} Điểm`;
+            } 
+            else if (selectedItem.type === 'exp') {
+                updates["pet.currentXp"] = increment(selectedItem.value);
+                resultHtml = `<div class="text-green-500 font-bold text-xl animate-bounce"><i class="fa-solid fa-dragon"></i> +${selectedItem.value} EXP Pet</div>`;
+                rewardMsg = `Nhận ${selectedItem.value} EXP`;
+            }
+            else if (selectedItem.type === 'stone') {
+                updates.evolutionStones = increment(selectedItem.value);
+                resultHtml = `<div class="text-purple-500 font-bold text-xl animate-bounce"><i class="fa-solid fa-bolt"></i> +${selectedItem.value} Đá Tiến Hóa</div>`;
+                rewardMsg = `Nhận ${selectedItem.value} Đá TH`;
+            }
+            else if (selectedItem.type === 'voucher') {
+                const uniqueCode = `GACHA${Date.now().toString().slice(-5)}${Math.floor(Math.random()*100)}`;
+                const vRef = doc(collection(db, "vouchers"));
+                batch.set(vRef, {
+                    code: uniqueCode,
+                    type: 'percent',
+                    value: selectedItem.value,
+                    quantity: 1,
+                    ownerId: currentUser.uid,
+                    createdAt: serverTimestamp(),
+                    source: 'gacha'
+                });
+                resultHtml = `
+                    <div class="animate-bounce">
+                        <div class="text-brand-600 font-bold">Trúng: ${selectedItem.name}</div>
+                        <div class="mt-2 bg-slate-100 p-2 rounded-lg border border-slate-200 font-mono text-lg font-bold select-all cursor-pointer text-slate-700" onclick="navigator.clipboard.writeText('${uniqueCode}'); showToast('Đã copy')">
+                            ${uniqueCode} <i class="fa-regular fa-copy text-xs ml-1 text-slate-400"></i>
+                        </div>
+                        <p class="text-[10px] text-slate-400 mt-1">Mã đã lưu vào ví Voucher</p>
+                    </div>`;
+                rewardMsg = `Nhận Voucher ${selectedItem.value}%`;
+            } 
+            else {
+                resultHtml = `<span class="text-slate-500 font-bold">Chúc bạn may mắn lần sau! <i class="fa-regular fa-face-sad-tear"></i></span>`;
+                rewardMsg = "Trượt rồi!";
+            }
+
+            batch.update(userRef, updates);
+            await batch.commit();
+
+            res.innerHTML = resultHtml;
+            btn.disabled = false;
+            
+            if(selectedItem.type !== 'empty') {
+                showToast(`🎉 ${rewardMsg}`);
+            }
+
+        }, 4000);
+
+    } catch (err) {
+        console.error(err);
+        res.innerText = "Lỗi kết nối.";
+        btn.disabled = false;
+        showToast(err.message, 'error');
+    }
+};
+// --- HỆ THỐNG THÔNG BÁO REAL-TIME ---
+
+// 1. Hàm gửi thông báo (Dùng cho cả User và Admin)
+const sendNotification = async (targetId, message) => {
+    try {
+        await addDoc(collection(db, "notifications"), {
+            targetId: targetId, // 'admin' hoặc UID của user
+            message: message,
+            isRead: false,
+            createdAt: serverTimestamp()
+        });
+    } catch (e) {
+        console.error("Lỗi gửi thông báo:", e);
+    }
+};
+
+// 2. Hàm lắng nghe thông báo (Chạy khi login)
+let notifUnsub = null;
+function initNotificationListener(role, uid) {
+    if (notifUnsub) notifUnsub(); // Hủy listener cũ nếu có
+
+    // Admin nghe targetId = 'admin', User nghe targetId = uid
+    const target = role === 'admin' ? 'admin' : uid;
+
+    // Chỉ nghe những thông báo chưa đọc
+    const q = query(
+        collection(db, "notifications"), 
+        where("targetId", "==", target),
+        where("isRead", "==", false)
+    );
+
+    notifUnsub = onSnapshot(q, (snapshot) => {
+        snapshot.docChanges().forEach((change) => {
+            if (change.type === "added") {
+                const data = change.doc.data();
+                // Kiểm tra thời gian để tránh hiện lại thông báo cũ khi F5 (chỉ hiện thông báo trong vòng 30s gần đây)
+                // Lưu ý: serverTimestamp lúc mới tạo ở client có thể là null (latency compensation), nên cần check data.createdAt
+                if (data.createdAt) {
+                    const timeDiff = Date.now() - data.createdAt.toMillis();
+                    if (timeDiff < 30000) { // 30 giây
+                        showToast(`🔔 ${data.message}`);
+                        document.getElementById('notif-sound').play().catch(e => console.log("Chưa tương tác DOM nên không phát tiếng"));
+                    }
+                }
+                
+                // Đánh dấu đã đọc ngay lập tức để không hiện lại
+                updateDoc(change.doc.ref, { isRead: true });
+            }
+        });
+    });
+}
+        window.showToast = (msg, type='success') => { const t = document.createElement('div'); t.className = `p-3 rounded-lg shadow-lg text-white text-sm font-medium text-center ${type==='success'?'bg-green-600':'bg-red-600'} fade-in`; t.innerText = msg; document.getElementById('toast-container').appendChild(t); setTimeout(() => t.remove(), 3000); }
+   </script>
+</body>
+</html>
